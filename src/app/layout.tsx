@@ -3,6 +3,7 @@ import { Noto_Sans } from 'next/font/google';
 import { cn } from '@/lib/utils';
 import { ThemeProvider } from '@/components/theme-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { TRPCReactProvider } from '@/trpc/client';
 import './globals.css';
 
 const notoSans = Noto_Sans({ subsets: ['latin'], variable: '--font-sans' });
@@ -24,14 +25,16 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className='flex min-h-full flex-col'>
-        <ThemeProvider
-          attribute='class'
-          defaultTheme='system'
-          enableSystem
-          disableTransitionOnChange
-        >
-          <TooltipProvider>{children}</TooltipProvider>
-        </ThemeProvider>
+        <TRPCReactProvider>
+          <ThemeProvider
+            attribute='class'
+            defaultTheme='system'
+            enableSystem
+            disableTransitionOnChange
+          >
+            <TooltipProvider>{children}</TooltipProvider>
+          </ThemeProvider>
+        </TRPCReactProvider>
       </body>
     </html>
   );
