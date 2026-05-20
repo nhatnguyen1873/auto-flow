@@ -1,65 +1,64 @@
-import Image from 'next/image';
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { Workflow } from 'lucide-react';
 
-export default function Home() {
+import { auth } from '@/lib/auth';
+import { SignOutButton } from '@/features/auth/components/sign-out-button';
+
+interface PageProps {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}
+
+export default async function Home({ searchParams }: PageProps) {
+  const resolvedSearchParams = await searchParams;
+  const session = await auth.api.getSession({
+    headers: await headers()
+  });
+
+  if (!session) {
+    const urlParams = new URLSearchParams();
+    for (const [key, value] of Object.entries(resolvedSearchParams)) {
+      if (value !== undefined) {
+        if (Array.isArray(value)) {
+          value.forEach((v) => urlParams.append(key, v));
+        } else {
+          urlParams.append(key, value);
+        }
+      }
+    }
+    const searchString = urlParams.toString();
+    const currentUrl = searchString ? `/?${searchString}` : '/';
+    redirect(`/sign-in?redirectUrl=${encodeURIComponent(currentUrl)}`);
+  }
+
+  const { user } = session;
+
   return (
-    <div className='flex flex-1 flex-col items-center justify-center bg-zinc-50 font-sans dark:bg-black'>
-      <main className='flex w-full max-w-3xl flex-1 flex-col items-center justify-between bg-white px-16 py-32 sm:items-start dark:bg-black'>
-        <Image
-          className='dark:invert'
-          src='/next.svg'
-          alt='Next.js logo'
-          width={100}
-          height={20}
-          priority
-        />
-        <div className='flex flex-col items-center gap-6 text-center sm:items-start sm:text-left'>
-          <h1 className='max-w-xs text-3xl leading-10 font-semibold tracking-tight text-black dark:text-zinc-50'>
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className='max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400'>
-            Looking for a starting point or more instructions? Head over to{' '}
-            <a
-              href='https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app'
-              className='font-medium text-zinc-950 dark:text-zinc-50'
-            >
-              Templates
-            </a>{' '}
-            or the{' '}
-            <a
-              href='https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app'
-              className='font-medium text-zinc-950 dark:text-zinc-50'
-            >
-              Learning
-            </a>{' '}
-            center.
-          </p>
+    <div className='bg-background flex min-h-screen flex-col font-sans transition-colors duration-200'>
+      <header className='border-border bg-card/80 text-card-foreground sticky top-0 z-50 w-full border-b backdrop-blur-md'>
+        <div className='mx-auto flex h-16 max-w-7xl items-center justify-between px-6'>
+          <div className='flex items-center gap-2.5'>
+            <div className='bg-primary text-primary-foreground shadow-primary/20 flex h-9 w-9 items-center justify-center rounded-xl shadow-lg'>
+              <Workflow className='h-5 w-5' />
+            </div>
+            <span className='from-foreground to-muted-foreground bg-linear-to-r bg-clip-text text-xl font-bold tracking-tight text-transparent'>
+              Auto Flow
+            </span>
+          </div>
+
+          <div className='flex items-center gap-4'>
+            <div className='hidden flex-col text-right sm:flex'>
+              <span className='text-foreground text-sm font-medium'>
+                {user.name}
+              </span>
+              <span className='text-muted-foreground text-xs'>
+                {user.email}
+              </span>
+            </div>
+            <SignOutButton />
+          </div>
         </div>
-        <div className='flex flex-col gap-4 text-base font-medium sm:flex-row'>
-          <a
-            className='bg-foreground text-background flex h-12 w-full items-center justify-center gap-2 rounded-full px-5 transition-colors hover:bg-[#383838] md:w-[158px] dark:hover:bg-[#ccc]'
-            href='https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app'
-            target='_blank'
-            rel='noopener noreferrer'
-          >
-            <Image
-              className='dark:invert'
-              src='/vercel.svg'
-              alt='Vercel logomark'
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className='flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] md:w-[158px] dark:border-white/[.145] dark:hover:bg-[#1a1a1a]'
-            href='https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app'
-            target='_blank'
-            rel='noopener noreferrer'
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </header>
     </div>
   );
 }
