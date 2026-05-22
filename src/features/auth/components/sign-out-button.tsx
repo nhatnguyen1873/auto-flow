@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { LogOut } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { routes } from '@/lib/routes';
 import { authClient } from '@/lib/auth-client';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -19,7 +20,7 @@ export function SignOutButton() {
       fetchOptions: {
         onSuccess: () => {
           toast.success('Successfully signed out');
-          router.push('/sign-in');
+          router.push(routes.auth.signIn());
         },
         onError: (ctx) => {
           toast.error(ctx.error.message || 'Failed to sign out');

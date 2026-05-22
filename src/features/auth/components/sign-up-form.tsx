@@ -7,6 +7,7 @@ import { useForm } from '@tanstack/react-form';
 import { z } from 'zod';
 import { toast } from 'sonner';
 
+import { routes } from '@/lib/routes';
 import { authClient } from '@/lib/auth-client';
 import {
   Field,
@@ -72,16 +73,14 @@ export function SignUpForm({ redirectUrl }: SignUpFormProps) {
           },
           onSuccess: () => {
             toast.success('Account created successfully!');
-            router.push(redirectUrl || '/');
+            router.push(redirectUrl || routes.root());
           }
         }
       );
     }
   });
 
-  const signInLink = redirectUrl
-    ? `/sign-in?redirectUrl=${encodeURIComponent(redirectUrl)}`
-    : '/sign-in';
+  const signInLink = routes.auth.signIn(redirectUrl);
 
   return (
     <div className='bg-background flex min-h-screen w-full items-center justify-center px-4 transition-colors duration-300'>

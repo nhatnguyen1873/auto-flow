@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { auth } from '@/lib/auth';
+import { routes } from '@/lib/routes';
 import { SignUpForm } from '@/features/auth/components/sign-up-form';
 
 export const metadata: Metadata = {
@@ -25,7 +26,7 @@ export default async function SignUpPage({ searchParams }: PageProps) {
   });
 
   if (session) {
-    redirect('/');
+    redirect(routes.root());
   }
 
   return <SignUpForm redirectUrl={redirectUrl} />;

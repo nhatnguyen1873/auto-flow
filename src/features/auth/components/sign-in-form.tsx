@@ -6,6 +6,7 @@ import { useForm } from '@tanstack/react-form';
 import { z } from 'zod';
 import { toast } from 'sonner';
 
+import { routes } from '@/lib/routes';
 import { authClient } from '@/lib/auth-client';
 import {
   Field,
@@ -47,7 +48,7 @@ export function SignInForm({ redirectUrl }: SignInFormProps) {
         {
           email: value.email,
           password: value.password,
-          callbackURL: redirectUrl || '/'
+          callbackURL: redirectUrl || routes.root()
         },
         {
           onError: (ctx) => {
@@ -62,9 +63,7 @@ export function SignInForm({ redirectUrl }: SignInFormProps) {
     }
   });
 
-  const signUpLink = redirectUrl
-    ? `/sign-up?redirectUrl=${encodeURIComponent(redirectUrl)}`
-    : '/sign-up';
+  const signUpLink = routes.auth.signUp(redirectUrl);
 
   return (
     <div className='bg-background flex min-h-screen w-full items-center justify-center px-4 transition-colors duration-300'>
