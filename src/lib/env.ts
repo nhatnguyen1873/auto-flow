@@ -6,7 +6,8 @@ export const env = createEnv({
     DATABASE_URL: z.url(),
     DIRECT_URL: z.url(),
     BETTER_AUTH_SECRET: z.string(),
-    BETTER_AUTH_URL: z.url()
+    BETTER_AUTH_URL: z.url(),
+    SENTRY_AUTH_TOKEN: z.string()
   },
   experimental__runtimeEnv: {}
 });
