@@ -6,6 +6,7 @@ import { Workflow, KeyRound, Activity } from 'lucide-react';
 
 import { routes } from '@/lib/routes';
 import { NavUser } from '@/features/dashboard/components/nav-user';
+import { SidebarBilling } from '@/features/dashboard/components/sidebar-billing';
 import {
   Sidebar,
   SidebarContent,
@@ -94,6 +95,7 @@ export function AppSidebar({ user }: { user: UserProps | null }) {
       </SidebarContent>
 
       <SidebarFooter>
+        {user && <SidebarBilling />}
         <NavUser user={user} />
       </SidebarFooter>
       <SidebarRail />
