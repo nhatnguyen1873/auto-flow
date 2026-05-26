@@ -1,18 +1,8 @@
-import { z } from 'zod';
-import { baseProcedure, createTRPCRouter } from '@/trpc/init';
+import { createTRPCRouter } from '@/trpc/init';
+import { workflowRouter } from '@/features/workflows/router';
 
 export const appRouter = createTRPCRouter({
-  hello: baseProcedure
-    .input(
-      z.object({
-        text: z.string()
-      })
-    )
-    .query((opts) => {
-      return {
-        greeting: `hello ${opts.input.text}`
-      };
-    })
+  workflow: workflowRouter
 });
 
 // export type definition of API
