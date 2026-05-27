@@ -6,6 +6,7 @@ import {
   premiumProcedure
 } from '@/trpc/init';
 import { db } from '@/lib/db';
+import { PAGINATION } from '@/config/pagination';
 
 export const workflowRouter = createTRPCRouter({
   create: premiumProcedure
@@ -94,14 +95,49 @@ export const workflowRouter = createTRPCRouter({
       return workflow;
     }),
 
-  getMany: protectedProcedure.query(async ({ ctx }) => {
-    return db.workflow.findMany({
-      where: {
-        userId: ctx.user.id
-      },
-      orderBy: {
-        createdAt: 'desc'
-      }
-    });
-  })
+  getMany: protectedProcedure
+    .input(
+      z.object({
+        page: z.number().int().positive().default(PAGINATION.DEFAULT_PAGE),
+        size: z.number().int().positive().default(PAGINATION.DEFAULT_SIZE),
+        search: z.string().optional()
+      })
+    )
+    .query(async ({ input, ctx }) => {
+      const page = Math.max(1, input.page);
+      const size = Math.min(
+        Math.max(input.size, PAGINATION.MIN_SIZE),
+        PAGINATION.MAX_SIZE
+      );
+      const search = input.search;
+
+      const where = {
+        userId: ctx.user.id,
+        ...(search && search.trim() !== ''
+          ? {
+              name: {
+                contains: search.trim(),
+                mode: 'insensitive' as const
+              }
+            }
+          : {})
+      };
+
+      const [items, total] = await Promise.all([
+        db.workflow.findMany({
+          where,
+          skip: (page - 1) * size,
+          take: size,
+          orderBy: {
+            createdAt: 'desc'
+          }
+        }),
+        db.workflow.count({ where })
+      ]);
+
+      return {
+        items,
+        total
+      };
+    })
 });

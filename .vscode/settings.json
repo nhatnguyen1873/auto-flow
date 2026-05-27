@@ -4,5 +4,6 @@
   "[prisma]": {
     "editor.defaultFormatter": "Prisma.prisma"
   },
-  "cSpell.words": ["inngest"]
+
+  "cSpell.words": ["inngest", "nuqs"]
 }
