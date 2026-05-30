@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { Search, X } from 'lucide-react';
 import {
   InputGroup,
@@ -11,6 +12,22 @@ import { useWorkflowSearchParams } from '@/features/workflows/hooks/use-workflow
 
 export function WorkflowsSearch() {
   const [params, setParams] = useWorkflowSearchParams();
+  const [localSearch, setLocalSearch] = useState(params.search);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLocalSearch(params.search);
+  }, [params.search]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (localSearch !== params.search) {
+        setParams({ search: localSearch, page: 1 });
+      }
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [localSearch, params.search, setParams]);
 
   return (
     <div className='flex items-center gap-3'>
@@ -19,14 +36,17 @@ export function WorkflowsSearch() {
           <Search className='text-muted-foreground/75 size-4' />
         </InputGroupAddon>
         <InputGroupInput
-          value={params.search}
-          onChange={(e) => setParams({ search: e.target.value || '', page: 1 })}
+          value={localSearch}
+          onChange={(e) => setLocalSearch(e.target.value)}
           placeholder='Search workflows...'
         />
-        {params.search && (
+        {localSearch && (
           <InputGroupAddon align='inline-end'>
             <InputGroupButton
-              onClick={() => setParams({ search: '', page: 1 })}
+              onClick={() => {
+                setLocalSearch('');
+                setParams({ search: '', page: 1 });
+              }}
               size='icon-xs'
               variant='ghost'
             >
