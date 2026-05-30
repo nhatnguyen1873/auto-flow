@@ -26,7 +26,7 @@ export default async function DashboardLayout({
     <SidebarProvider defaultOpen={defaultOpen}>
       <AppSidebar user={session?.user ?? null} />
       <SidebarInset>
-        <header className='border-border/40 flex h-16 shrink-0 items-center gap-2 border-b px-4 md:hidden'>
+        <header className='flex h-16 shrink-0 items-center gap-2 px-4 md:hidden'>
           <SidebarTrigger />
         </header>
         <main className='flex flex-1 flex-col gap-4 p-6'>{children}</main>
