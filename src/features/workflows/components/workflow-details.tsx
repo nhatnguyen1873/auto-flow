@@ -6,13 +6,7 @@ import { Pencil } from 'lucide-react';
 import { useTRPC } from '@/trpc/client';
 import { Button } from '@/components/ui/button';
 import { UpdateWorkflowDialog } from '@/features/workflows/components/update-workflow-dialog';
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent
-} from '@/components/ui/card';
+import { Editor } from '@/features/workflows/components/editor';
 
 interface WorkflowDetailsProps {
   workflowId: string;
@@ -48,23 +42,7 @@ export function WorkflowDetails({ workflowId }: WorkflowDetailsProps) {
         </p>
       </div>
 
-      <Card className='border-border/40 bg-card/40 rounded-2xl shadow-lg backdrop-blur-[1px]'>
-        <CardHeader className='border-border/40 border-b pb-4'>
-          <CardTitle className='text-lg font-medium'>
-            Workflow Data JSON
-          </CardTitle>
-          <CardDescription>
-            Raw database record for workflow: {workflowId}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className='pt-6'>
-          <div className='border-border relative overflow-hidden rounded-xl border bg-slate-950 p-6 font-mono text-xs text-slate-100 dark:bg-slate-900/50'>
-            <pre className='overflow-x-auto leading-relaxed break-all whitespace-pre-wrap'>
-              {JSON.stringify(workflow, null, 2)}
-            </pre>
-          </div>
-        </CardContent>
-      </Card>
+      <Editor key={workflowId} workflowId={workflowId} />
 
       <UpdateWorkflowDialog
         open={updateOpen}

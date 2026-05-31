@@ -7,6 +7,7 @@ import {
 } from '@/trpc/init';
 import { db } from '@/lib/db';
 import { PAGINATION } from '@/config/pagination';
+import { NodeType } from '@/generated/prisma/enums';
 
 export const workflowRouter = createTRPCRouter({
   create: premiumProcedure
@@ -19,7 +20,14 @@ export const workflowRouter = createTRPCRouter({
       return db.workflow.create({
         data: {
           name: input.name,
-          userId: ctx.user.id
+          userId: ctx.user.id,
+          nodes: {
+            create: {
+              name: 'Initial Node',
+              type: NodeType.INITIAL,
+              position: { x: 100, y: 100 }
+            }
+          }
         }
       });
     }),
@@ -82,7 +90,11 @@ export const workflowRouter = createTRPCRouter({
     )
     .query(async ({ input, ctx }) => {
       const workflow = await db.workflow.findUnique({
-        where: { id: input.id }
+        where: { id: input.id },
+        include: {
+          nodes: true,
+          connections: true
+        }
       });
 
       if (!workflow || workflow.userId !== ctx.user.id) {
