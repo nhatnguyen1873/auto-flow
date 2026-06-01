@@ -1,21 +1,16 @@
-'use client';
-
-import React from 'react';
 import { Bot } from 'lucide-react';
 import type { NodeProps } from '@xyflow/react';
 
-import { BaseWorkflowNode } from './base-workflow-node';
+import { ExecutionNode } from '@/features/workflows/components/nodes/execution-node';
 
 export function OpenaiNode(props: NodeProps) {
   return (
-    <BaseWorkflowNode
+    <ExecutionNode
       {...props}
-      title='OpenAI GPT'
+      name='OpenAI GPT'
+      description='Generate completion text using GPT models.'
       icon={Bot}
-      category='action'
       accentColor='border-teal-500'
-    >
-      <p>Generate completion text using GPT models.</p>
-    </BaseWorkflowNode>
+    />
   );
 }

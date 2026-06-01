@@ -1,21 +1,16 @@
-'use client';
-
-import React from 'react';
 import { CreditCard } from 'lucide-react';
 import type { NodeProps } from '@xyflow/react';
 
-import { BaseWorkflowNode } from './base-workflow-node';
+import { TriggerNode } from '@/features/workflows/components/nodes/trigger-node';
 
 export function StripeTriggerNode(props: NodeProps) {
   return (
-    <BaseWorkflowNode
+    <TriggerNode
       {...props}
-      title='Stripe Trigger'
+      name='Stripe Trigger'
+      description='Triggers on selected Stripe webhooks/events.'
       icon={CreditCard}
-      category='trigger'
       accentColor='border-emerald-500'
-    >
-      <p>Triggers on selected Stripe webhooks/events.</p>
-    </BaseWorkflowNode>
+    />
   );
 }

@@ -6,7 +6,18 @@ import { Pencil } from 'lucide-react';
 import { useTRPC } from '@/trpc/client';
 import { Button } from '@/components/ui/button';
 import { UpdateWorkflowDialog } from '@/features/workflows/components/update-workflow-dialog';
-import { Editor } from '@/features/workflows/components/editor';
+import dynamic from 'next/dynamic';
+
+const Editor = dynamic(
+  () =>
+    import('@/features/workflows/components/editor').then((mod) => mod.Editor),
+  {
+    ssr: false,
+    loading: () => (
+      <div className='border-border/40 bg-muted/10 min-h-100 w-full flex-1 animate-pulse rounded-xl border' />
+    )
+  }
+);
 
 interface WorkflowDetailsProps {
   workflowId: string;

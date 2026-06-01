@@ -1,21 +1,16 @@
-'use client';
-
-import React from 'react';
 import { Play } from 'lucide-react';
 import type { NodeProps } from '@xyflow/react';
 
-import { BaseWorkflowNode } from './base-workflow-node';
+import { TriggerNode } from '@/features/workflows/components/nodes/trigger-node';
 
 export function ManualTriggerNode(props: NodeProps) {
   return (
-    <BaseWorkflowNode
+    <TriggerNode
       {...props}
-      title='Manual Trigger'
+      name='Manual Trigger'
+      description='Manually run this workflow at any time.'
       icon={Play}
-      category='trigger'
       accentColor='border-emerald-500'
-    >
-      <p>Manually run this workflow at any time.</p>
-    </BaseWorkflowNode>
+    />
   );
 }

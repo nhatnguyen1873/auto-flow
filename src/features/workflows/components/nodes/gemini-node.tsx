@@ -1,21 +1,16 @@
-'use client';
-
-import React from 'react';
 import { Sparkles } from 'lucide-react';
 import type { NodeProps } from '@xyflow/react';
 
-import { BaseWorkflowNode } from './base-workflow-node';
+import { ExecutionNode } from '@/features/workflows/components/nodes/execution-node';
 
 export function GeminiNode(props: NodeProps) {
   return (
-    <BaseWorkflowNode
+    <ExecutionNode
       {...props}
-      title='Google Gemini'
+      name='Google Gemini'
+      description='Generate context/responses using Gemini AI models.'
       icon={Sparkles}
-      category='action'
       accentColor='border-indigo-500'
-    >
-      <p>Generate context/responses using Gemini AI models.</p>
-    </BaseWorkflowNode>
+    />
   );
 }

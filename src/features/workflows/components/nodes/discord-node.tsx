@@ -1,21 +1,16 @@
-'use client';
-
-import React from 'react';
 import { MessageSquare } from 'lucide-react';
 import type { NodeProps } from '@xyflow/react';
 
-import { BaseWorkflowNode } from './base-workflow-node';
+import { ExecutionNode } from '@/features/workflows/components/nodes/execution-node';
 
 export function DiscordNode(props: NodeProps) {
   return (
-    <BaseWorkflowNode
+    <ExecutionNode
       {...props}
-      title='Discord Message'
+      name='Discord Message'
+      description='Post messages or alerts to a Discord channel.'
       icon={MessageSquare}
-      category='integration'
       accentColor='border-indigo-600'
-    >
-      <p>Post messages or alerts to a Discord channel.</p>
-    </BaseWorkflowNode>
+    />
   );
 }

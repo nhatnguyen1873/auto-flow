@@ -1,21 +1,16 @@
-'use client';
-
-import React from 'react';
 import { Hash } from 'lucide-react';
 import type { NodeProps } from '@xyflow/react';
 
-import { BaseWorkflowNode } from './base-workflow-node';
+import { ExecutionNode } from '@/features/workflows/components/nodes/execution-node';
 
 export function SlackNode(props: NodeProps) {
   return (
-    <BaseWorkflowNode
+    <ExecutionNode
       {...props}
-      title='Slack Message'
+      name='Slack Message'
+      description='Send dynamic notifications to Slack channels.'
       icon={Hash}
-      category='integration'
       accentColor='border-rose-500'
-    >
-      <p>Send dynamic notifications to Slack channels.</p>
-    </BaseWorkflowNode>
+    />
   );
 }

@@ -1,21 +1,16 @@
-'use client';
-
-import React from 'react';
 import { Brain } from 'lucide-react';
 import type { NodeProps } from '@xyflow/react';
 
-import { BaseWorkflowNode } from './base-workflow-node';
+import { ExecutionNode } from '@/features/workflows/components/nodes/execution-node';
 
 export function AnthropicNode(props: NodeProps) {
   return (
-    <BaseWorkflowNode
+    <ExecutionNode
       {...props}
-      title='Anthropic Claude'
+      name='Anthropic Claude'
+      description='Run text prompts using Claude AI models.'
       icon={Brain}
-      category='action'
       accentColor='border-orange-500'
-    >
-      <p>Run text prompts using Claude AI models.</p>
-    </BaseWorkflowNode>
+    />
   );
 }

@@ -4,19 +4,27 @@ import {
   addEdge,
   applyNodeChanges,
   applyEdgeChanges,
-  type Node,
-  type Edge,
-  type FitViewOptions,
-  type OnConnect,
-  type OnNodesChange,
-  type OnEdgesChange,
-  type DefaultEdgeOptions,
   Background,
   Controls,
-  MiniMap
+  MiniMap,
+  Panel
+} from '@xyflow/react';
+import type {
+  Node,
+  Edge,
+  FitViewOptions,
+  OnConnect,
+  OnNodesChange,
+  OnEdgesChange,
+  DefaultEdgeOptions
 } from '@xyflow/react';
 import { useWorkflowDetails } from '@/features/workflows/hooks/use-workflow-details';
 import { nodeTypes } from '@/features/workflows/components/nodes/registry';
+import { AddNodeDialog } from '@/features/workflows/components/add-node-dialog';
+import { Button } from '@/components/ui/button';
+import { PlusIcon } from 'lucide-react';
+import type { NodeType } from '@/generated/prisma/enums';
+import { useTheme } from 'next-themes';
 
 const fitViewOptions: FitViewOptions = {
   padding: 0.2
@@ -33,9 +41,11 @@ interface EditorProps {
 export function Editor({ workflowId }: EditorProps) {
   const { nodes: initialNodes, edges: initialEdges } =
     useWorkflowDetails(workflowId);
+  const { theme } = useTheme();
 
   const [nodes, setNodes] = useState<Node[]>(initialNodes);
   const [edges, setEdges] = useState<Edge[]>(initialEdges);
+  const [addNodeOpen, setAddNodeOpen] = useState(false);
 
   const onNodesChange: OnNodesChange = useCallback(
     (changes) => setNodes((nds) => applyNodeChanges(changes, nds)),
@@ -50,22 +60,85 @@ export function Editor({ workflowId }: EditorProps) {
     [setEdges]
   );
 
+  const onNodeClick = useCallback((_: React.MouseEvent, node: Node) => {
+    if (node.type === 'INITIAL') {
+      setAddNodeOpen(true);
+    }
+  }, []);
+
+  const handleAddNode = useCallback(
+    (type: NodeType, name: string) => {
+      const newNodeId = `${type.toLowerCase()}_${Date.now()}`;
+
+      // Compute non-overlapping position starting at (250, 250)
+      let position = { x: 250, y: 250 };
+      const isPositionTaken = (pos: { x: number; y: number }) =>
+        nodes.some(
+          (n) =>
+            Math.abs(n.position.x - pos.x) < 20 &&
+            Math.abs(n.position.y - pos.y) < 20
+        );
+
+      while (isPositionTaken(position)) {
+        position = {
+          x: position.x + 40,
+          y: position.y + 40
+        };
+      }
+
+      const newNode: Node = {
+        id: newNodeId,
+        type,
+        position,
+        data: { name }
+      };
+
+      setNodes((nds) => [...nds, newNode]);
+    },
+    [nodes]
+  );
+
+  const hasManualTrigger = nodes.some((node) => node.type === 'MANUAL_TRIGGER');
+
   return (
-    <ReactFlow
-      nodes={nodes}
-      edges={edges}
-      onNodesChange={onNodesChange}
-      onEdgesChange={onEdgesChange}
-      onConnect={onConnect}
-      nodeTypes={nodeTypes}
-      proOptions={{ hideAttribution: true }}
-      fitView
-      fitViewOptions={fitViewOptions}
-      defaultEdgeOptions={defaultEdgeOptions}
-    >
-      <Background />
-      <Controls />
-      <MiniMap />
-    </ReactFlow>
+    <>
+      <ReactFlow
+        colorMode={theme as 'light' | 'dark'}
+        nodes={nodes}
+        edges={edges}
+        onNodesChange={onNodesChange}
+        onEdgesChange={onEdgesChange}
+        onConnect={onConnect}
+        onNodeClick={onNodeClick}
+        nodeTypes={nodeTypes}
+        proOptions={{ hideAttribution: true }}
+        fitView
+        fitViewOptions={fitViewOptions}
+        defaultEdgeOptions={defaultEdgeOptions}
+      >
+        <Background />
+        <Controls />
+        <MiniMap />
+
+        <Panel position='top-right'>
+          <Button
+            type='button'
+            onClick={() => setAddNodeOpen(true)}
+            className='cursor-pointer gap-2 shadow-md'
+          >
+            <PlusIcon className='h-4 w-4' />
+            Add Node
+          </Button>
+        </Panel>
+      </ReactFlow>
+
+      <AddNodeDialog
+        key={addNodeOpen ? 'open' : 'closed'}
+        open={addNodeOpen}
+        onOpenChange={setAddNodeOpen}
+        onSubmit={handleAddNode}
+        hasManualTrigger={hasManualTrigger}
+      />
+    </>
   );
 }

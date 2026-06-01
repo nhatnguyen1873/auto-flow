@@ -1,21 +1,16 @@
-'use client';
-
-import React from 'react';
 import { ClipboardList } from 'lucide-react';
 import type { NodeProps } from '@xyflow/react';
 
-import { BaseWorkflowNode } from './base-workflow-node';
+import { TriggerNode } from '@/features/workflows/components/nodes/trigger-node';
 
 export function GoogleFormTriggerNode(props: NodeProps) {
   return (
-    <BaseWorkflowNode
+    <TriggerNode
       {...props}
-      title='Google Form Trigger'
+      name='Google Form Trigger'
+      description='Triggers when a new form response is submitted.'
       icon={ClipboardList}
-      category='trigger'
       accentColor='border-emerald-500'
-    >
-      <p>Triggers when a new form response is submitted.</p>
-    </BaseWorkflowNode>
+    />
   );
 }
