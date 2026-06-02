@@ -1,5 +1,7 @@
-import type { ComponentType, ReactNode } from 'react';
-import { Position } from '@xyflow/react';
+'use client';
+
+import { type ComponentType, type ReactNode, useCallback } from 'react';
+import { Position, useReactFlow } from '@xyflow/react';
 
 import { BaseHandle } from '@/components/nodes/base-handle';
 import {
@@ -14,6 +16,7 @@ import {
 import { WorkflowNode } from '@/features/workflows/components/nodes/workflow-node';
 
 export interface TriggerNodeProps {
+  id?: string;
   name: string;
   description?: string;
   icon: ComponentType<{ className?: string }>;
@@ -22,11 +25,11 @@ export interface TriggerNodeProps {
   showSettings?: boolean;
   showDelete?: boolean;
   onSettings?: () => void;
-  onDelete?: () => void;
   children?: ReactNode;
 }
 
 export function TriggerNode({
+  id,
   name,
   description,
   icon: Icon,
@@ -35,9 +38,18 @@ export function TriggerNode({
   showSettings,
   showDelete,
   onSettings,
-  onDelete,
   children
 }: TriggerNodeProps) {
+  const { setNodes, setEdges } = useReactFlow();
+
+  const handleDelete = useCallback(() => {
+    if (!id) return;
+    setNodes((nds) => nds.filter((node) => node.id !== id));
+    setEdges((eds) =>
+      eds.filter((edge) => edge.source !== id && edge.target !== id)
+    );
+  }, [id, setNodes, setEdges]);
+
   return (
     <WorkflowNode
       name={name}
@@ -45,7 +57,7 @@ export function TriggerNode({
       showSettings={showSettings}
       showDelete={showDelete}
       onSettings={onSettings}
-      onDelete={onDelete}
+      onDelete={handleDelete}
       className={`border-l-4 ${accentColor}`}
     >
       <NodeStatusIndicator status={status}>

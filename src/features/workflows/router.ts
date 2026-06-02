@@ -82,6 +82,102 @@ export const workflowRouter = createTRPCRouter({
       });
     }),
 
+  update: protectedProcedure
+    .input(
+      z.object({
+        id: z.string().min(1, 'Workflow ID is required'),
+        nodes: z.array(
+          z.object({
+            id: z.string().min(1, 'Node ID is required'),
+            type: z.enum(NodeType),
+            position: z.object({
+              x: z.number(),
+              y: z.number()
+            }),
+            data: z.record(z.string(), z.any()).default({}),
+            credentialId: z.string().nullable().optional()
+          })
+        ),
+        edges: z.array(
+          z.object({
+            id: z.string().optional(),
+            source: z.string(),
+            target: z.string(),
+            sourceHandle: z.string().nullable().optional(),
+            targetHandle: z.string().nullable().optional()
+          })
+        )
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const workflow = await db.workflow.findUnique({
+        where: { id: input.id }
+      });
+
+      if (!workflow || workflow.userId !== ctx.user.id) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Workflow not found'
+        });
+      }
+
+      return db.$transaction(async (tx) => {
+        // Delete all connections first
+        await tx.connection.deleteMany({
+          where: { workflowId: input.id }
+        });
+
+        // Get node IDs from input
+        const incomingNodeIds = input.nodes.map((n) => n.id);
+
+        // Delete any existing nodes that are not in the new nodes list
+        await tx.node.deleteMany({
+          where: {
+            workflowId: input.id,
+            id: { notIn: incomingNodeIds }
+          }
+        });
+
+        // Upsert all nodes
+        for (const node of input.nodes) {
+          await tx.node.upsert({
+            where: { id: node.id },
+            create: {
+              id: node.id,
+              workflowId: input.id,
+              name: node.type,
+              type: node.type,
+              position: node.position,
+              data: node.data,
+              credentialId: node.credentialId
+            },
+            update: {
+              name: node.type,
+              type: node.type,
+              position: node.position,
+              data: node.data,
+              credentialId: node.credentialId
+            }
+          });
+        }
+
+        // Recreate all connections
+        if (input.edges.length > 0) {
+          await tx.connection.createMany({
+            data: input.edges.map((edge) => ({
+              workflowId: input.id,
+              fromNodeId: edge.source,
+              toNodeId: edge.target,
+              fromOutput: edge.sourceHandle,
+              toInput: edge.targetHandle
+            }))
+          });
+        }
+      });
+
+      return { success: true };
+    }),
+
   getOne: protectedProcedure
     .input(
       z.object({

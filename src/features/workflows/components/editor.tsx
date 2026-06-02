@@ -12,27 +12,18 @@ import {
 import type {
   Node,
   Edge,
-  FitViewOptions,
   OnConnect,
   OnNodesChange,
-  OnEdgesChange,
-  DefaultEdgeOptions
+  OnEdgesChange
 } from '@xyflow/react';
 import { useWorkflowDetails } from '@/features/workflows/hooks/use-workflow-details';
 import { nodeTypes } from '@/features/workflows/components/nodes/registry';
 import { AddNodeDialog } from '@/features/workflows/components/add-node-dialog';
+import { SaveWorkflowButton } from '@/features/workflows/components/save-workflow-button';
 import { Button } from '@/components/ui/button';
 import { PlusIcon } from 'lucide-react';
 import type { NodeType } from '@/generated/prisma/enums';
 import { useTheme } from 'next-themes';
-
-const fitViewOptions: FitViewOptions = {
-  padding: 0.2
-};
-
-const defaultEdgeOptions: DefaultEdgeOptions = {
-  animated: true
-};
 
 interface EditorProps {
   workflowId: string;
@@ -113,14 +104,12 @@ export function Editor({ workflowId }: EditorProps) {
         nodeTypes={nodeTypes}
         proOptions={{ hideAttribution: true }}
         fitView
-        fitViewOptions={fitViewOptions}
-        defaultEdgeOptions={defaultEdgeOptions}
       >
         <Background />
         <Controls />
         <MiniMap />
 
-        <Panel position='top-right'>
+        <Panel position='top-right' className='flex gap-2'>
           <Button
             type='button'
             onClick={() => setAddNodeOpen(true)}
@@ -129,6 +118,11 @@ export function Editor({ workflowId }: EditorProps) {
             <PlusIcon className='h-4 w-4' />
             Add Node
           </Button>
+          <SaveWorkflowButton
+            workflowId={workflowId}
+            nodes={nodes}
+            edges={edges}
+          />
         </Panel>
       </ReactFlow>
 
