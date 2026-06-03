@@ -1,8 +1,8 @@
 import { InitialNode } from '@/features/workflows/components/nodes/initial-node';
-import { ManualTriggerNode } from '@/features/workflows/components/nodes/manual-trigger-node';
+import { ManualTriggerNode } from '@/features/workflows/components/nodes/manual-trigger/manual-trigger-node';
 import { GoogleFormTriggerNode } from '@/features/workflows/components/nodes/google-form-trigger-node';
 import { StripeTriggerNode } from '@/features/workflows/components/nodes/stripe-trigger-node';
-import { HttpRequestNode } from '@/features/workflows/components/nodes/http-request-node';
+import { HttpRequestNode } from '@/features/workflows/components/nodes/http-request/http-request-node';
 import { AnthropicNode } from '@/features/workflows/components/nodes/anthropic-node';
 import { GeminiNode } from '@/features/workflows/components/nodes/gemini-node';
 import { OpenaiNode } from '@/features/workflows/components/nodes/openai-node';

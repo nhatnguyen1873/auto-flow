@@ -151,132 +151,134 @@ export function AddNodeDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='max-h-[85vh] overflow-y-auto sm:max-w-2xl'>
-        <DialogHeader>
+      <DialogContent className='flex max-h-[85vh] flex-col gap-0 p-0 sm:max-w-2xl'>
+        <DialogHeader className='p-6 pb-4'>
           <DialogTitle>Add Node</DialogTitle>
           <DialogDescription>
             Select a node type to add to your automation workflow.
           </DialogDescription>
         </DialogHeader>
 
-        <div className='flex flex-col gap-6 py-2'>
-          {/* Node Name Field */}
-          <div className='flex flex-col gap-2'>
-            <Label htmlFor='add-node-name' className='text-xs font-semibold'>
-              Node Name
-            </Label>
-            <Input
-              id='add-node-name'
-              placeholder='Enter node name (e.g., Slack Notification)'
-              value={customName}
-              onChange={(e) => {
-                setCustomName(e.target.value);
-                setIsCustomNameModified(true);
-              }}
-            />
-          </div>
-
-          {/* Triggers Section */}
-          <div className='flex flex-col gap-3'>
-            <h3 className='text-muted-foreground text-xs font-semibold tracking-wider uppercase'>
-              Triggers
-            </h3>
-            <div className='grid grid-cols-1 gap-3 sm:grid-cols-3'>
-              {triggers.map((template) => {
-                const Icon = template.icon;
-                const isManualTriggerDisabled =
-                  template.type === 'MANUAL_TRIGGER' && hasManualTrigger;
-                const isSelected = selectedType === template.type;
-
-                return (
-                  <button
-                    key={template.type}
-                    type='button'
-                    disabled={isManualTriggerDisabled}
-                    onClick={() => handleSelect(template)}
-                    className={cn(
-                      'focus-visible:ring-ring flex flex-col items-start gap-2 rounded-xl border p-3.5 text-left transition-all outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
-                      isSelected
-                        ? 'border-primary bg-muted/40 ring-primary shadow-sm ring-1'
-                        : 'border-border bg-card hover:bg-muted/30 hover:border-muted-foreground/30',
-                      isManualTriggerDisabled
-                        ? 'hover:border-border cursor-not-allowed opacity-40 hover:bg-transparent'
-                        : 'cursor-pointer'
-                    )}
-                  >
-                    <div
-                      className={cn(
-                        'rounded-lg border p-1.5',
-                        template.accentColor
-                      )}
-                    >
-                      <Icon className='h-4.5 w-4.5' />
-                    </div>
-                    <div className='flex flex-col gap-0.5'>
-                      <span className='text-foreground text-xs font-semibold'>
-                        {template.name}
-                      </span>
-                      <span className='text-muted-foreground line-clamp-2 text-[11px] leading-normal'>
-                        {template.description}
-                      </span>
-                      {isManualTriggerDisabled && (
-                        <span className='text-destructive mt-1 text-[10px] font-medium'>
-                          Limit reached (max 1)
-                        </span>
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
+        <div className='flex-1 overflow-y-auto px-6'>
+          <div className='flex flex-col gap-6 py-2'>
+            {/* Node Name Field */}
+            <div className='flex flex-col gap-2'>
+              <Label htmlFor='add-node-name' className='text-xs font-semibold'>
+                Node Name
+              </Label>
+              <Input
+                id='add-node-name'
+                placeholder='Enter node name (e.g., Slack Notification)'
+                value={customName}
+                onChange={(e) => {
+                  setCustomName(e.target.value);
+                  setIsCustomNameModified(true);
+                }}
+              />
             </div>
-          </div>
 
-          {/* Actions Section */}
-          <div className='flex flex-col gap-3'>
-            <h3 className='text-muted-foreground text-xs font-semibold tracking-wider uppercase'>
-              Actions
-            </h3>
-            <div className='grid grid-cols-1 gap-3 sm:grid-cols-3'>
-              {actions.map((template) => {
-                const Icon = template.icon;
-                const isSelected = selectedType === template.type;
+            {/* Triggers Section */}
+            <div className='flex flex-col gap-3'>
+              <h3 className='text-muted-foreground text-xs font-semibold tracking-wider uppercase'>
+                Triggers
+              </h3>
+              <div className='grid grid-cols-1 gap-3 sm:grid-cols-3'>
+                {triggers.map((template) => {
+                  const Icon = template.icon;
+                  const isManualTriggerDisabled =
+                    template.type === 'MANUAL_TRIGGER' && hasManualTrigger;
+                  const isSelected = selectedType === template.type;
 
-                return (
-                  <button
-                    key={template.type}
-                    type='button'
-                    onClick={() => handleSelect(template)}
-                    className={cn(
-                      'focus-visible:ring-ring flex cursor-pointer flex-col items-start gap-2 rounded-xl border p-3.5 text-left transition-all outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
-                      isSelected
-                        ? 'border-primary bg-muted/40 ring-primary shadow-sm ring-1'
-                        : 'border-border bg-card hover:bg-muted/30 hover:border-muted-foreground/30'
-                    )}
-                  >
-                    <div
+                  return (
+                    <button
+                      key={template.type}
+                      type='button'
+                      disabled={isManualTriggerDisabled}
+                      onClick={() => handleSelect(template)}
                       className={cn(
-                        'rounded-lg border p-1.5',
-                        template.accentColor
+                        'focus-visible:ring-ring flex flex-col items-start gap-2 rounded-xl border p-3.5 text-left transition-all outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+                        isSelected
+                          ? 'border-primary bg-muted/40 ring-primary shadow-sm ring-1'
+                          : 'border-border bg-card hover:bg-muted/30 hover:border-muted-foreground/30',
+                        isManualTriggerDisabled
+                          ? 'hover:border-border cursor-not-allowed opacity-40 hover:bg-transparent'
+                          : 'cursor-pointer'
                       )}
                     >
-                      <Icon className='h-4.5 w-4.5' />
-                    </div>
-                    <div className='flex flex-col gap-0.5'>
-                      <span className='text-foreground text-xs font-semibold'>
-                        {template.name}
-                      </span>
-                      <span className='text-muted-foreground line-clamp-2 text-[11px] leading-normal'>
-                        {template.description}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
+                      <div
+                        className={cn(
+                          'rounded-lg border p-1.5',
+                          template.accentColor
+                        )}
+                      >
+                        <Icon className='h-4.5 w-4.5' />
+                      </div>
+                      <div className='flex flex-col gap-0.5'>
+                        <span className='text-foreground text-xs font-semibold'>
+                          {template.name}
+                        </span>
+                        <span className='text-muted-foreground line-clamp-2 text-[11px] leading-normal'>
+                          {template.description}
+                        </span>
+                        {isManualTriggerDisabled && (
+                          <span className='text-destructive mt-1 text-[10px] font-medium'>
+                            Limit reached (max 1)
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Actions Section */}
+            <div className='flex flex-col gap-3'>
+              <h3 className='text-muted-foreground text-xs font-semibold tracking-wider uppercase'>
+                Actions
+              </h3>
+              <div className='grid grid-cols-1 gap-3 sm:grid-cols-3'>
+                {actions.map((template) => {
+                  const Icon = template.icon;
+                  const isSelected = selectedType === template.type;
+
+                  return (
+                    <button
+                      key={template.type}
+                      type='button'
+                      onClick={() => handleSelect(template)}
+                      className={cn(
+                        'focus-visible:ring-ring flex cursor-pointer flex-col items-start gap-2 rounded-xl border p-3.5 text-left transition-all outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+                        isSelected
+                          ? 'border-primary bg-muted/40 ring-primary shadow-sm ring-1'
+                          : 'border-border bg-card hover:bg-muted/30 hover:border-muted-foreground/30'
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          'rounded-lg border p-1.5',
+                          template.accentColor
+                        )}
+                      >
+                        <Icon className='h-4.5 w-4.5' />
+                      </div>
+                      <div className='flex flex-col gap-0.5'>
+                        <span className='text-foreground text-xs font-semibold'>
+                          {template.name}
+                        </span>
+                        <span className='text-muted-foreground line-clamp-2 text-[11px] leading-normal'>
+                          {template.description}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
 
-        <DialogFooter className='gap-2'>
+        <DialogFooter className='gap-2 p-6 pt-4'>
           <Button
             type='button'
             variant='outline'
