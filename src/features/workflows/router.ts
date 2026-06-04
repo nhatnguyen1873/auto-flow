@@ -173,6 +173,14 @@ export const workflowRouter = createTRPCRouter({
             }))
           });
         }
+
+        // Update the workflow's updatedAt timestamp
+        await tx.workflow.update({
+          where: { id: input.id },
+          data: {
+            updatedAt: new Date()
+          }
+        });
       });
 
       return { success: true };
