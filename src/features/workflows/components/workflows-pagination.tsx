@@ -5,6 +5,7 @@ import { useTRPC } from '@/trpc/client';
 import {
   Pagination,
   PaginationContent,
+  PaginationEllipsis,
   PaginationItem,
   PaginationLink,
   PaginationNext,
@@ -12,6 +13,48 @@ import {
 } from '@/components/ui/pagination';
 
 import { useWorkflowSearchParams } from '@/features/workflows/hooks/use-workflow-search-params';
+
+function getPageNumbers(currentPage: number, totalPages: number) {
+  const pages: (number | 'ellipsis')[] = [];
+
+  if (totalPages <= 5) {
+    for (let i = 1; i <= totalPages; i++) {
+      pages.push(i);
+    }
+    return pages;
+  }
+
+  pages.push(1);
+
+  if (currentPage > 3) {
+    pages.push('ellipsis');
+  }
+
+  const start = Math.max(2, currentPage - 1);
+  const end = Math.min(totalPages - 1, currentPage + 1);
+
+  let adjustedStart = start;
+  let adjustedEnd = end;
+  if (currentPage <= 3) {
+    adjustedEnd = 4;
+  } else if (currentPage >= totalPages - 2) {
+    adjustedStart = totalPages - 3;
+  }
+
+  for (let i = adjustedStart; i <= adjustedEnd; i++) {
+    if (i > 1 && i < totalPages) {
+      pages.push(i);
+    }
+  }
+
+  if (currentPage < totalPages - 2) {
+    pages.push('ellipsis');
+  }
+
+  pages.push(totalPages);
+
+  return pages;
+}
 
 export function WorkflowsPagination() {
   const [params, setParams] = useWorkflowSearchParams();
@@ -53,20 +96,29 @@ export function WorkflowsPagination() {
               }
             />
           </PaginationItem>
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-            <PaginationItem key={p}>
-              <PaginationLink
-                href='#'
-                isActive={p === params.page}
-                onClick={(e) => {
-                  e.preventDefault();
-                  setParams({ page: p });
-                }}
-              >
-                {p}
-              </PaginationLink>
-            </PaginationItem>
-          ))}
+          {getPageNumbers(params.page, totalPages).map((p, idx) => {
+            if (p === 'ellipsis') {
+              return (
+                <PaginationItem key={`ellipsis-${idx}`}>
+                  <PaginationEllipsis />
+                </PaginationItem>
+              );
+            }
+            return (
+              <PaginationItem key={p}>
+                <PaginationLink
+                  href='#'
+                  isActive={p === params.page}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setParams({ page: p });
+                  }}
+                >
+                  {p}
+                </PaginationLink>
+              </PaginationItem>
+            );
+          })}
           <PaginationItem>
             <PaginationNext
               href='#'

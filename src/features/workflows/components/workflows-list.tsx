@@ -22,10 +22,8 @@ export function WorkflowsList() {
       {/* Main workflows content */}
       <Suspense fallback={<WorkflowsTableSkeleton />}>
         <WorkflowsTable />
+        <WorkflowsPagination />
       </Suspense>
-
-      {/* Pagination Controls */}
-      <WorkflowsPagination />
     </div>
   );
 }

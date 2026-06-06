@@ -13,7 +13,7 @@ export const workflowRouter = createTRPCRouter({
   create: premiumProcedure
     .input(
       z.object({
-        name: z.string().min(1, 'Name is required')
+        name: z.string().trim().min(1, 'Name is required')
       })
     )
     .mutation(async ({ input, ctx }) => {
@@ -59,7 +59,7 @@ export const workflowRouter = createTRPCRouter({
     .input(
       z.object({
         id: z.string().min(1, 'Workflow ID is required'),
-        name: z.string().min(1, 'Name is required')
+        name: z.string().trim().min(1, 'Name is required')
       })
     )
     .mutation(async ({ input, ctx }) => {
@@ -216,7 +216,7 @@ export const workflowRouter = createTRPCRouter({
       z.object({
         page: z.number().int().positive().default(PAGINATION.DEFAULT_PAGE),
         size: z.number().int().positive().default(PAGINATION.DEFAULT_SIZE),
-        search: z.string().optional()
+        search: z.string().trim().optional()
       })
     )
     .query(async ({ input, ctx }) => {

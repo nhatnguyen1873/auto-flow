@@ -12,7 +12,8 @@ export const env = createEnv({
     POLAR_SERVER: z.enum(['production', 'sandbox']),
     POLAR_ACCESS_TOKEN: z.string(),
     POLAR_SUCCESS_URL: z.url(),
-    POLAR_RETURN_URL: z.url()
+    POLAR_RETURN_URL: z.url(),
+    CREDENTIAL_ENCRYPTION_SECRET: z.string().min(1)
   },
   experimental__runtimeEnv: {}
 });
