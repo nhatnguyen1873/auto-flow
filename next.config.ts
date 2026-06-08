@@ -1,5 +1,6 @@
-import { withSentryConfig } from '@sentry/nextjs';
 import '@/lib/env';
+import '@/lib/env-client';
+import { withSentryConfig } from '@sentry/nextjs';
 import type { NextConfig } from 'next';
 import { routes } from '@/lib/routes';
 
