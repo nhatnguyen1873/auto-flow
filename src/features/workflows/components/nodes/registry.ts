@@ -7,7 +7,7 @@ import { AnthropicNode } from '@/features/workflows/components/nodes/anthropic-n
 import { GeminiNode } from '@/features/workflows/components/nodes/gemini-node';
 import { OpenaiNode } from '@/features/workflows/components/nodes/openai-node';
 import { DiscordNode } from '@/features/workflows/components/nodes/discord-node';
-import { SlackNode } from '@/features/workflows/components/nodes/slack-node';
+import { SlackNode } from '@/features/workflows/components/nodes/slack/slack-node';
 import type { NodeType } from '@/generated/prisma/enums';
 import type { ComponentType } from 'react';
 import type { NodeProps } from '@xyflow/react';
