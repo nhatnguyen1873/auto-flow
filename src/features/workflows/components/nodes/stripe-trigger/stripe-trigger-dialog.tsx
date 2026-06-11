@@ -119,8 +119,8 @@ export function StripeTriggerDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='flex max-h-[85vh] flex-col gap-0 p-0 sm:max-w-2xl'>
-        <DialogHeader className='p-6 pb-4'>
+      <DialogContent className='sm:max-w-2xl'>
+        <DialogHeader>
           <div className='flex items-center gap-3'>
             <div className='rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-2.5 text-emerald-500 shadow-2xs'>
               <CreditCard className='h-5 w-5' />
@@ -136,17 +136,17 @@ export function StripeTriggerDialog({
         </DialogHeader>
 
         <form
-          className='flex min-h-0 flex-1 flex-col'
+          className='flex flex-col gap-6'
           onSubmit={(e) => {
             e.preventDefault();
             e.stopPropagation();
             form.handleSubmit();
           }}
         >
-          <div className='flex-1 overflow-y-auto px-6 py-2'>
-            <div className='space-y-6'>
+          <div className='-mx-6 max-h-[50vh] overflow-y-auto px-6 py-1'>
+            <div className='flex flex-col gap-6'>
               {/* Webhook URL configuration */}
-              <div className='space-y-2'>
+              <div className='flex flex-col gap-2'>
                 <h4 className='text-foreground text-xs font-semibold tracking-wider uppercase'>
                   Webhook Endpoint URL
                 </h4>
@@ -154,7 +154,7 @@ export function StripeTriggerDialog({
                   Register this URL in your Stripe developer dashboard to
                   receive live event notifications.
                 </p>
-                <div className='mt-2 flex items-center gap-2'>
+                <div className='flex items-center gap-2'>
                   <Input
                     readOnly
                     value={webhookUrl}
@@ -237,7 +237,7 @@ export function StripeTriggerDialog({
                           </FieldDescription>
 
                           {/* Quick-add Badges */}
-                          <div className='mt-2.5 flex flex-wrap gap-1.5'>
+                          <div className='flex flex-wrap gap-1.5'>
                             {COMMON_EVENTS.map((evt) => {
                               const isSelected = (field.state.value || '')
                                 .split(',')
@@ -297,12 +297,12 @@ export function StripeTriggerDialog({
               </div>
 
               {/* Setup Guide */}
-              <div className='space-y-3 border-t pt-4'>
+              <div className='flex flex-col gap-3 border-t pt-4'>
                 <h4 className='text-foreground flex items-center gap-1 text-xs font-semibold tracking-wider uppercase'>
                   <Info className='text-muted-foreground h-3.5 w-3.5' /> Setup
                   Guide
                 </h4>
-                <div className='space-y-2 text-xs'>
+                <div className='flex flex-col gap-2 text-xs'>
                   <div className='bg-muted/10 flex gap-3 rounded-xl border p-3'>
                     <span className='flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[10px] font-bold text-emerald-600 dark:text-emerald-400'>
                       1
@@ -327,7 +327,7 @@ export function StripeTriggerDialog({
             </div>
           </div>
 
-          <DialogFooter className='bg-muted/10 border-t p-6 pt-4'>
+          <DialogFooter>
             <Button
               type='button'
               variant='outline'

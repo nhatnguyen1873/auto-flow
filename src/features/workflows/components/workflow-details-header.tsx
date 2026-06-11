@@ -31,9 +31,8 @@ export function WorkflowDetailsHeader({
           <Button
             id='edit-workflow-button'
             variant='ghost'
-            size='icon'
+            size='icon-sm'
             onClick={() => setUpdateOpen(true)}
-            className='h-8 w-8 rounded-full'
           >
             <Pencil className='h-4 w-4' />
             <span className='sr-only'>Edit workflow name</span>

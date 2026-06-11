@@ -105,17 +105,17 @@ export function SlackDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='flex max-h-[85vh] flex-col gap-0 p-0 sm:max-w-2xl'>
-        <DialogHeader className='p-6 pb-4'>
+      <DialogContent className='sm:max-w-2xl'>
+        <DialogHeader>
           <div className='flex items-center gap-3'>
             <div className='rounded-xl border border-rose-500/20 bg-rose-500/10 p-2.5 text-rose-500 shadow-2xs'>
               <Hash className='h-5 w-5' />
             </div>
-            <div>
+            <div className='flex flex-col gap-0.5'>
               <DialogTitle className='text-lg font-semibold tracking-tight'>
                 Configure Slack Message
               </DialogTitle>
-              <DialogDescription className='text-muted-foreground mt-0.5 text-xs'>
+              <DialogDescription className='text-muted-foreground text-xs'>
                 Set up Webhook destination and construct dynamic notification
                 messages.
               </DialogDescription>
@@ -124,14 +124,14 @@ export function SlackDialog({
         </DialogHeader>
 
         <form
-          className='flex min-h-0 flex-1 flex-col'
+          className='flex flex-col gap-6'
           onSubmit={(e) => {
             e.preventDefault();
             e.stopPropagation();
             form.handleSubmit();
           }}
         >
-          <div className='flex-1 overflow-y-auto px-6'>
+          <div className='-mx-6 max-h-[50vh] overflow-y-auto px-6 py-1'>
             <div className='flex flex-col gap-5 py-2'>
               <form.Field name='variableName'>
                 {(field) => {
@@ -231,8 +231,8 @@ export function SlackDialog({
                 }}
               </form.Field>
 
-              <div className='mt-2 border-t pt-4'>
-                <h4 className='text-foreground mb-3 flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase'>
+              <div className='mt-2 flex flex-col gap-3 border-t pt-4'>
+                <h4 className='text-foreground flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase'>
                   <Info className='text-muted-foreground h-3.5 w-3.5' />
                   Bot Customization (Optional)
                 </h4>
@@ -301,7 +301,7 @@ export function SlackDialog({
             </div>
           </div>
 
-          <DialogFooter className='bg-muted/10 border-t p-6 pt-4'>
+          <DialogFooter>
             <Button
               type='button'
               variant='outline'

@@ -109,172 +109,180 @@ export function GoogleFormTriggerDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='flex max-h-[85vh] flex-col gap-0 p-0 sm:max-w-2xl'>
-        <DialogHeader className='p-6 pb-4'>
+      <DialogContent className='sm:max-w-2xl'>
+        <DialogHeader>
           <div className='flex items-center gap-3'>
             <div className='rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-2.5 text-emerald-500 shadow-2xs'>
               <ClipboardList className='h-5 w-5' />
             </div>
-            <div>
+            <div className='flex flex-col gap-0.5'>
               <DialogTitle className='text-lg font-semibold tracking-tight'>
                 Google Form Trigger Settings
               </DialogTitle>
-              <DialogDescription className='text-muted-foreground mt-0.5 text-xs'>
+              <DialogDescription className='text-muted-foreground text-xs'>
                 Automatically trigger workflows on new form responses.
               </DialogDescription>
             </div>
           </div>
         </DialogHeader>
 
-        <div className='flex-1 space-y-6 overflow-y-auto px-6 py-4'>
-          {/* Webhook Configuration Section */}
-          <div className='space-y-2'>
-            <h4 className='text-foreground text-xs font-semibold tracking-wider uppercase'>
-              Webhook URL
-            </h4>
-            <p className='text-muted-foreground text-[11px] leading-snug'>
-              This is the unique URL where your Google Form will forward
-              submission payloads.
-            </p>
-            <div className='mt-2 flex items-center gap-2'>
-              <Input
-                readOnly
-                value={webhookUrl}
-                className='font-mono text-xs select-all'
-              />
-              <Button
-                type='button'
-                variant='outline'
-                size='icon'
-                onClick={handleCopyUrl}
-                aria-label='Copy Webhook URL'
-              >
-                {copiedUrl ? (
-                  <Check className='h-4 w-4 scale-110 text-emerald-500 transition-transform duration-200' />
-                ) : (
-                  <Copy className='h-4 w-4' />
-                )}
-              </Button>
-            </div>
-          </div>
-
-          {/* Setup Guide */}
-          <div className='space-y-3'>
-            <h4 className='text-foreground text-xs font-semibold tracking-wider uppercase'>
-              Setup Instructions
-            </h4>
-            <div className='space-y-2.5'>
-              <div className='bg-muted/10 flex gap-3 rounded-xl border p-3.5 text-xs'>
-                <span className='flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[10px] font-bold text-emerald-600 dark:text-emerald-400'>
-                  1
-                </span>
-                <p className='text-muted-foreground leading-relaxed'>
-                  Open your Google Form. Click the three dots menu at the
-                  top-right and select{' '}
-                  <strong className='text-foreground'>
-                    Extensions &gt; Apps Script
-                  </strong>
-                  .
-                </p>
+        <div className='-mx-6 max-h-[50vh] overflow-y-auto px-6 py-1'>
+          <div className='flex flex-col gap-6 py-4'>
+            {/* Webhook Configuration Section */}
+            <div className='flex flex-col gap-2'>
+              <h4 className='text-foreground text-xs font-semibold tracking-wider uppercase'>
+                Webhook URL
+              </h4>
+              <p className='text-muted-foreground text-[11px] leading-snug'>
+                This is the unique URL where your Google Form will forward
+                submission payloads.
+              </p>
+              <div className='flex items-center gap-2'>
+                <Input
+                  readOnly
+                  value={webhookUrl}
+                  className='font-mono text-xs select-all'
+                />
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='icon'
+                  onClick={handleCopyUrl}
+                  aria-label='Copy Webhook URL'
+                >
+                  {copiedUrl ? (
+                    <Check className='h-4 w-4 scale-110 text-emerald-500 transition-transform duration-200' />
+                  ) : (
+                    <Copy className='h-4 w-4' />
+                  )}
+                </Button>
               </div>
+            </div>
 
-              <div className='bg-muted/10 flex gap-3 rounded-xl border p-3.5 text-xs'>
-                <span className='flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[10px] font-bold text-emerald-600 dark:text-emerald-400'>
-                  2
-                </span>
-                <div className='text-muted-foreground min-w-0 flex-1 space-y-2 leading-relaxed'>
-                  <span>
-                    Replace all default script code with the{' '}
-                    <strong className='text-foreground'>
-                      Google Apps Script template
-                    </strong>{' '}
-                    below:
+            {/* Setup Guide */}
+            <div className='flex flex-col gap-3'>
+              <h4 className='text-foreground text-xs font-semibold tracking-wider uppercase'>
+                Setup Instructions
+              </h4>
+              <div className='flex flex-col gap-2.5'>
+                <div className='bg-muted/10 flex gap-3 rounded-xl border p-3.5 text-xs'>
+                  <span className='flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[10px] font-bold text-emerald-600 dark:text-emerald-400'>
+                    1
                   </span>
-                  <div className='border-border/80 mt-2 w-full max-w-full overflow-hidden rounded-xl border bg-zinc-950 dark:bg-black/40'>
-                    <div className='flex items-center justify-between border-b border-zinc-800 bg-zinc-900 px-3.5 py-1.5 font-mono text-[10px] text-zinc-400'>
-                      <div className='flex items-center gap-1.5'>
-                        <FileCode className='h-3 w-3 text-emerald-500' />
-                        <span>code.gs</span>
+                  <p className='text-muted-foreground leading-relaxed'>
+                    Open your Google Form. Click the three dots menu at the
+                    top-right and select{' '}
+                    <strong className='text-foreground'>
+                      Extensions &gt; Apps Script
+                    </strong>
+                    .
+                  </p>
+                </div>
+
+                <div className='bg-muted/10 flex gap-3 rounded-xl border p-3.5 text-xs'>
+                  <span className='flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[10px] font-bold text-emerald-600 dark:text-emerald-400'>
+                    2
+                  </span>
+                  <div className='text-muted-foreground flex min-w-0 flex-1 flex-col gap-2 leading-relaxed'>
+                    <span>
+                      Replace all default script code with the{' '}
+                      <strong className='text-foreground'>
+                        Google Apps Script template
+                      </strong>{' '}
+                      below:
+                    </span>
+                    <div className='border-border/80 w-full max-w-full overflow-hidden rounded-xl border bg-zinc-950 dark:bg-black/40'>
+                      <div className='flex items-center justify-between border-b border-zinc-800 bg-zinc-900 px-3.5 py-1.5 font-mono text-[10px] text-zinc-400'>
+                        <div className='flex items-center gap-1.5'>
+                          <FileCode className='h-3 w-3 text-emerald-500' />
+                          <span>code.gs</span>
+                        </div>
+                        <Button
+                          type='button'
+                          variant='ghost'
+                          size='sm'
+                          onClick={handleCopyScript}
+                          className='h-6 gap-1 px-2 text-[10px] text-zinc-400 hover:text-white'
+                        >
+                          {copiedScript ? (
+                            <>
+                              <Check className='h-3 w-3 text-emerald-500' />
+                              <span>Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className='h-3 w-3' />
+                              <span>Copy script</span>
+                            </>
+                          )}
+                        </Button>
                       </div>
-                      <Button
-                        type='button'
-                        variant='ghost'
-                        size='sm'
-                        onClick={handleCopyScript}
-                        className='h-6 gap-1 px-2 text-[10px] text-zinc-400 hover:text-white'
-                      >
-                        {copiedScript ? (
-                          <>
-                            <Check className='h-3 w-3 text-emerald-500' />
-                            <span>Copied</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className='h-3 w-3' />
-                            <span>Copy script</span>
-                          </>
-                        )}
-                      </Button>
+                      <pre className='max-h-40 overflow-auto p-3 font-mono text-[10px] leading-normal text-zinc-300'>
+                        {appsScriptCode}
+                      </pre>
                     </div>
-                    <pre className='max-h-40 overflow-auto p-3 font-mono text-[10px] leading-normal text-zinc-300'>
-                      {appsScriptCode}
-                    </pre>
                   </div>
                 </div>
-              </div>
 
-              <div className='bg-muted/10 flex gap-3 rounded-xl border p-3.5 text-xs'>
-                <span className='flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[10px] font-bold text-emerald-600 dark:text-emerald-400'>
-                  3
-                </span>
-                <p className='text-muted-foreground leading-relaxed'>
-                  Click the{' '}
-                  <strong className='text-foreground'>Save project</strong> icon
-                  (floppy disk) at the top of the editor.
-                </p>
-              </div>
-
-              <div className='bg-muted/10 flex gap-3 rounded-xl border p-3.5 text-xs'>
-                <span className='flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[10px] font-bold text-emerald-600 dark:text-emerald-400'>
-                  4
-                </span>
-                <p className='text-muted-foreground leading-relaxed'>
-                  Go to <strong className='text-foreground'>Triggers</strong>{' '}
-                  (alarm clock icon in the left sidebar), then click{' '}
-                  <strong className='text-foreground'>Add Trigger</strong>.
-                  Configure:
-                  <span className='mt-1 block space-y-0.5 border-l-2 border-emerald-500/30 pl-2 text-[11px]'>
-                    • Choose function:{' '}
-                    <code className='bg-muted rounded px-1 py-0.5 font-mono'>
-                      onFormSubmit
-                    </code>
-                    <br />• Event source:{' '}
-                    <code className='bg-muted rounded px-1 py-0.5 font-mono'>
-                      From form
-                    </code>
-                    <br />• Event type:{' '}
-                    <code className='bg-muted rounded px-1 py-0.5 font-mono'>
-                      On form submit
-                    </code>
+                <div className='bg-muted/10 flex gap-3 rounded-xl border p-3.5 text-xs'>
+                  <span className='flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[10px] font-bold text-emerald-600 dark:text-emerald-400'>
+                    3
                   </span>
-                </p>
-              </div>
+                  <p className='text-muted-foreground leading-relaxed'>
+                    Click the{' '}
+                    <strong className='text-foreground'>Save project</strong>{' '}
+                    icon (floppy disk) at the top of the editor.
+                  </p>
+                </div>
 
-              <div className='bg-muted/10 flex gap-3 rounded-xl border p-3.5 text-xs'>
-                <span className='flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[10px] font-bold text-emerald-600 dark:text-emerald-400'>
-                  5
-                </span>
-                <p className='text-muted-foreground leading-relaxed'>
-                  Click <strong className='text-foreground'>Save</strong> and
-                  complete any OAuth authorization screens when requested by
-                  Google.
-                </p>
+                <div className='bg-muted/10 flex gap-3 rounded-xl border p-3.5 text-xs'>
+                  <span className='flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[10px] font-bold text-emerald-600 dark:text-emerald-400'>
+                    4
+                  </span>
+                  <p className='text-muted-foreground leading-relaxed'>
+                    Go to <strong className='text-foreground'>Triggers</strong>{' '}
+                    (alarm clock icon in the left sidebar), then click{' '}
+                    <strong className='text-foreground'>Add Trigger</strong>.
+                    Configure:
+                    <span className='mt-1 flex flex-col gap-0.5 border-l-2 border-emerald-500/30 pl-2 text-[11px]'>
+                      <span>
+                        • Choose function:{' '}
+                        <code className='bg-muted rounded px-1 py-0.5 font-mono'>
+                          onFormSubmit
+                        </code>
+                      </span>
+                      <span>
+                        • Event source:{' '}
+                        <code className='bg-muted rounded px-1 py-0.5 font-mono'>
+                          From form
+                        </code>
+                      </span>
+                      <span>
+                        • Event type:{' '}
+                        <code className='bg-muted rounded px-1 py-0.5 font-mono'>
+                          On form submit
+                        </code>
+                      </span>
+                    </span>
+                  </p>
+                </div>
+
+                <div className='bg-muted/10 flex gap-3 rounded-xl border p-3.5 text-xs'>
+                  <span className='flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[10px] font-bold text-emerald-600 dark:text-emerald-400'>
+                    5
+                  </span>
+                  <p className='text-muted-foreground leading-relaxed'>
+                    Click <strong className='text-foreground'>Save</strong> and
+                    complete any OAuth authorization screens when requested by
+                    Google.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <DialogFooter className='p-6 pt-4'>
+        <DialogFooter>
           <Button
             type='button'
             onClick={() => onOpenChange(false)}

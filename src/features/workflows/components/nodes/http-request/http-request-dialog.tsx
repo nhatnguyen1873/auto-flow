@@ -98,8 +98,8 @@ export function HttpRequestDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='flex max-h-[85vh] flex-col gap-0 p-0 sm:max-w-2xl'>
-        <DialogHeader className='p-6 pb-4'>
+      <DialogContent className='sm:max-w-2xl'>
+        <DialogHeader>
           <DialogTitle>Configure HTTP Request</DialogTitle>
           <DialogDescription>
             Specify the request details and how to store the response.
@@ -107,14 +107,14 @@ export function HttpRequestDialog({
         </DialogHeader>
 
         <form
-          className='flex min-h-0 flex-1 flex-col'
+          className='flex flex-col gap-6'
           onSubmit={(e) => {
             e.preventDefault();
             e.stopPropagation();
             form.handleSubmit();
           }}
         >
-          <div className='flex-1 overflow-y-auto px-6'>
+          <div className='-mx-6 max-h-[50vh] overflow-y-auto px-6 py-1'>
             <div className='flex flex-col gap-5 py-2'>
               <form.Field name='variableName'>
                 {(field) => {
@@ -249,7 +249,7 @@ export function HttpRequestDialog({
             </div>
           </div>
 
-          <DialogFooter className='p-6 pt-4'>
+          <DialogFooter>
             <Button
               type='button'
               variant='outline'

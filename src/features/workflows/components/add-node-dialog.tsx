@@ -153,15 +153,15 @@ export function AddNodeDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='flex max-h-[85vh] flex-col gap-0 p-0 sm:max-w-2xl'>
-        <DialogHeader className='p-6 pb-4'>
+      <DialogContent className='sm:max-w-2xl'>
+        <DialogHeader>
           <DialogTitle>Add Node</DialogTitle>
           <DialogDescription>
             Select a node type to add to your automation workflow.
           </DialogDescription>
         </DialogHeader>
 
-        <div className='flex-1 overflow-y-auto px-6'>
+        <div className='-mx-6 max-h-[50vh] overflow-y-auto px-6 py-1'>
           <div className='flex flex-col gap-6 py-2'>
             {/* Node Name Field */}
             <div className='flex flex-col gap-2'>
@@ -280,7 +280,7 @@ export function AddNodeDialog({
           </div>
         </div>
 
-        <DialogFooter className='gap-2 p-6 pt-4'>
+        <DialogFooter>
           <Button
             type='button'
             variant='outline'
