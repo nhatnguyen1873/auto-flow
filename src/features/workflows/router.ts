@@ -8,6 +8,7 @@ import {
 import { db } from '@/lib/db';
 import { PAGINATION } from '@/config/pagination';
 import { NodeType } from '@/generated/prisma/enums';
+import { inngest } from '@/inngest/client';
 
 export const workflowRouter = createTRPCRouter({
   create: premiumProcedure
@@ -184,6 +185,58 @@ export const workflowRouter = createTRPCRouter({
       });
 
       return { success: true };
+    }),
+
+  execute: protectedProcedure
+    .input(
+      z.object({
+        id: z.string().min(1, 'Workflow ID is required')
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const workflow = await db.workflow.findUnique({
+        where: { id: input.id },
+        include: { nodes: true }
+      });
+
+      if (!workflow || workflow.userId !== ctx.user.id) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Workflow not found'
+        });
+      }
+
+      const hasManualTrigger = workflow.nodes.some(
+        (node) => node.type === NodeType.MANUAL_TRIGGER
+      );
+
+      if (!hasManualTrigger) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message:
+            'Workflow must contain a Manual Trigger node to be executed manually.'
+        });
+      }
+
+      const { ids } = (await inngest.send({
+        name: 'app/workflow.execute',
+        data: {
+          workflowId: workflow.id,
+          userId: ctx.user.id
+        }
+      })) as unknown as { ids: string[] };
+
+      const inngestEventId = ids[0];
+
+      const execution = await db.execution.create({
+        data: {
+          workflowId: workflow.id,
+          status: 'RUNNING',
+          inngestEventId
+        }
+      });
+
+      return { executionId: execution.id };
     }),
 
   getOne: protectedProcedure

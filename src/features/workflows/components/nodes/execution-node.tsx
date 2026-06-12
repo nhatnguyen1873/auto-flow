@@ -25,6 +25,7 @@ export interface ExecutionNodeProps {
   showSettings?: boolean;
   showDelete?: boolean;
   onSettings?: () => void;
+  data?: Record<string, unknown>;
   children?: ReactNode;
 }
 
@@ -38,6 +39,7 @@ export function ExecutionNode({
   showSettings,
   showDelete,
   onSettings,
+  data,
   children
 }: ExecutionNodeProps) {
   const { setNodes, setEdges } = useReactFlow();
@@ -49,6 +51,9 @@ export function ExecutionNode({
       eds.filter((edge) => edge.source !== id && edge.target !== id)
     );
   }, [id, setNodes, setEdges]);
+
+  // Use _status from node data (set during execution) as fallback
+  const effectiveStatus = status ?? (data?._status as NodeStatus | undefined);
 
   return (
     <WorkflowNode
@@ -63,7 +68,7 @@ export function ExecutionNode({
       {/* Target handle — execution nodes accept input */}
       <BaseHandle type='target' position={Position.Top} />
 
-      <NodeStatusIndicator status={status}>
+      <NodeStatusIndicator status={effectiveStatus}>
         <BaseNodeHeader className='bg-muted/30 border-b'>
           <div className='flex items-center gap-2'>
             <Icon className='text-muted-foreground h-4 w-4' />

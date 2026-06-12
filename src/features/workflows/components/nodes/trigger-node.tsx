@@ -25,6 +25,7 @@ export interface TriggerNodeProps {
   showSettings?: boolean;
   showDelete?: boolean;
   onSettings?: () => void;
+  data?: Record<string, unknown>;
   children?: ReactNode;
 }
 
@@ -38,6 +39,7 @@ export function TriggerNode({
   showSettings,
   showDelete,
   onSettings,
+  data,
   children
 }: TriggerNodeProps) {
   const { setNodes, setEdges } = useReactFlow();
@@ -50,6 +52,9 @@ export function TriggerNode({
     );
   }, [id, setNodes, setEdges]);
 
+  // Use _status from node data (set during execution) as fallback
+  const effectiveStatus = status ?? (data?._status as NodeStatus | undefined);
+
   return (
     <WorkflowNode
       name={name}
@@ -60,7 +65,7 @@ export function TriggerNode({
       onDelete={handleDelete}
       className={`border-l-4 ${accentColor}`}
     >
-      <NodeStatusIndicator status={status}>
+      <NodeStatusIndicator status={effectiveStatus}>
         <BaseNodeHeader className='bg-muted/30 border-b'>
           <div className='flex items-center gap-2'>
             <Icon className='text-muted-foreground h-4 w-4' />
