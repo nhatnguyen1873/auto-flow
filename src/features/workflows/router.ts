@@ -9,6 +9,8 @@ import { db } from '@/lib/db';
 import { PAGINATION } from '@/config/pagination';
 import { NodeType } from '@/generated/prisma/enums';
 import { inngest } from '@/inngest/client';
+import { getClientSubscriptionToken } from 'inngest/react';
+import { executionChannel } from '@/inngest/channels';
 
 export const workflowRouter = createTRPCRouter({
   create: premiumProcedure
@@ -237,6 +239,35 @@ export const workflowRouter = createTRPCRouter({
       });
 
       return { executionId: execution.id };
+    }),
+
+  getStreamToken: protectedProcedure
+    .input(
+      z.object({
+        executionId: z.string().min(1, 'Execution ID is required')
+      })
+    )
+    .query(async ({ input, ctx }) => {
+      const execution = await db.execution.findUnique({
+        where: { id: input.executionId },
+        include: {
+          workflow: {
+            select: { userId: true }
+          }
+        }
+      });
+
+      if (!execution || execution.workflow.userId !== ctx.user.id) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Execution not found'
+        });
+      }
+
+      return getClientSubscriptionToken(inngest, {
+        channel: executionChannel(input.executionId),
+        topics: ['event']
+      });
     }),
 
   getOne: protectedProcedure

@@ -1,7 +1,25 @@
 import toposort from 'toposort';
 import type { Node, Connection } from '@/generated/prisma/client';
 import { getNodeHandler } from '@/features/workflows/node-handlers';
-import { broadcast } from '@/features/workflows/execution-stream';
+import { inngest } from '@/inngest/client';
+import { executionChannel } from '@/inngest/channels';
+
+async function broadcast(
+  executionId: string,
+  event: {
+    type:
+      | 'node:start'
+      | 'node:success'
+      | 'node:error'
+      | 'execution:complete'
+      | 'execution:error';
+    nodeId?: string;
+    data?: Record<string, unknown>;
+    error?: string;
+  }
+): Promise<void> {
+  await inngest.realtime.publish(executionChannel(executionId).event, event);
+}
 import type { NodeType } from '@/generated/prisma/enums';
 
 export interface ExecuteWorkflowParams {
@@ -68,7 +86,7 @@ export async function executeWorkflow({
     if (node.type === 'INITIAL') continue;
 
     // Broadcast node start
-    broadcast(executionId, {
+    await broadcast(executionId, {
       type: 'node:start',
       nodeId: node.id
     });
@@ -96,7 +114,7 @@ export async function executeWorkflow({
       nodeOutputs[nodeId] = result.output;
 
       // Broadcast node success
-      broadcast(executionId, {
+      await broadcast(executionId, {
         type: 'node:success',
         nodeId: node.id,
         data: result.output
@@ -105,14 +123,14 @@ export async function executeWorkflow({
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';
 
       // Broadcast node error
-      broadcast(executionId, {
+      await broadcast(executionId, {
         type: 'node:error',
         nodeId: node.id,
         error: errorMessage
       });
 
       // Broadcast execution error
-      broadcast(executionId, {
+      await broadcast(executionId, {
         type: 'execution:error',
         error: `Node ${node.name} (${node.id}) failed: ${errorMessage}`
       });
@@ -126,7 +144,7 @@ export async function executeWorkflow({
   }
 
   // Broadcast execution complete
-  broadcast(executionId, {
+  await broadcast(executionId, {
     type: 'execution:complete',
     data: nodeOutputs
   });

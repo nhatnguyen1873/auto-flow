@@ -1,6 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useCallback, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { useRealtime } from 'inngest/react';
+import { useTRPC } from '@/trpc/client';
+import { useQueryClient } from '@tanstack/react-query';
+import { executionChannel } from '@/inngest/channels';
 import type { NodeStatus } from '@/components/nodes/node-status-indicator';
 
 export interface NodeStatusUpdate {
@@ -23,8 +27,8 @@ export function useExecutionStream({
   onComplete,
   onError
 }: UseExecutionStreamOptions) {
-  const [isConnected, setIsConnected] = useState(false);
-  const eventSourceRef = useRef<EventSource | null>(null);
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
 
   // Keep latest callbacks in refs so they can be called without triggering useEffect
   const onNodeUpdateRef = useRef(onNodeUpdate);
@@ -37,35 +41,44 @@ export function useExecutionStream({
     onErrorRef.current = onError;
   }, [onNodeUpdate, onComplete, onError]);
 
-  const cleanup = useCallback(() => {
-    if (eventSourceRef.current) {
-      eventSourceRef.current.close();
-      eventSourceRef.current = null;
-    }
-    setIsConnected(false);
-  }, []);
+  const { messages, connectionStatus, error } = useRealtime({
+    channel: executionChannel(executionId || ''),
+    topics: ['event'] as const,
+    enabled: !!executionId,
+    token: () =>
+      queryClient.fetchQuery(
+        trpc.workflow.getStreamToken.queryOptions({
+          executionId: executionId || ''
+        })
+      ),
+    autoCloseOnTerminal: true
+  });
+
+  const processedCountRef = useRef(0);
 
   useEffect(() => {
-    if (!executionId) return;
+    if (!executionId) {
+      processedCountRef.current = 0;
+      return;
+    }
 
-    const eventSource = new EventSource(
-      `/api/executions/${executionId}/stream`
-    );
-    eventSourceRef.current = eventSource;
+    const allMsgs = messages.all;
+    if (allMsgs.length > processedCountRef.current) {
+      const newMsgs = allMsgs.slice(processedCountRef.current);
+      processedCountRef.current = allMsgs.length;
 
-    eventSource.onopen = () => {
-      setIsConnected(true);
-    };
-
-    eventSource.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data) as {
-          type: string;
+      for (const msg of newMsgs) {
+        const data = msg.data as {
+          type:
+            | 'node:start'
+            | 'node:success'
+            | 'node:error'
+            | 'execution:complete'
+            | 'execution:error';
           nodeId?: string;
           data?: Record<string, unknown>;
           error?: string;
         };
-
         switch (data.type) {
           case 'node:start':
             if (data.nodeId) {
@@ -98,27 +111,24 @@ export function useExecutionStream({
 
           case 'execution:complete':
             onCompleteRef.current?.();
-            cleanup();
             break;
 
           case 'execution:error':
             onErrorRef.current?.(data.error ?? 'Workflow execution failed');
-            cleanup();
             break;
         }
-      } catch {
-        // Ignore malformed events
       }
-    };
+    }
+  }, [messages.all, executionId]);
 
-    eventSource.onerror = () => {
-      cleanup();
-    };
+  useEffect(() => {
+    if (error) {
+      onErrorRef.current?.(error.message);
+    }
+  }, [error]);
 
-    return () => {
-      cleanup();
-    };
-  }, [executionId, cleanup]);
-
-  return { isConnected, cleanup };
+  return {
+    isConnected: connectionStatus === 'open',
+    cleanup: () => {}
+  };
 }

@@ -1,7 +1,6 @@
 import { inngest } from '@/inngest/client';
 import { db } from '@/lib/db';
 import { executeWorkflow } from '@/features/workflows/executor';
-import { cleanupExecution } from '@/features/workflows/execution-stream';
 
 export const processTask = inngest.createFunction(
   { id: 'process-task', triggers: { event: 'app/task.created' } },
@@ -69,9 +68,6 @@ export const executeWorkflowFn = inngest.createFunction(
           completedAt: new Date()
         }
       });
-
-      // Clean up SSE subscribers
-      cleanupExecution(execution.id);
     });
 
     return result;

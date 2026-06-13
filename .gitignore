@@ -45,3 +45,8 @@ docs
 
 # Sentry Config File
 .env.sentry-build-plugin
+
+# Temporarily ignore these files
+# TODO: remove this in the future
+.agents/skills
+skills-lock.json
