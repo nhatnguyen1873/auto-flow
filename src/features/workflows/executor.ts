@@ -77,6 +77,12 @@ export async function executeWorkflow({
       const handler = getNodeHandler(node.type as NodeType);
       const nodeData = (node.data as Record<string, unknown>) ?? {};
 
+      // Ensure credentialId from the Node model is available in the data
+      // (it may already exist inside data from the UI, but this guarantees it)
+      if (node.credentialId && !nodeData.credentialId) {
+        nodeData.credentialId = node.credentialId;
+      }
+
       const result = await handler({
         nodeId: node.id,
         nodeType: node.type as NodeType,

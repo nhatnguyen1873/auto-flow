@@ -3,6 +3,11 @@ import {
   resolveTemplate,
   resolveTemplatesInObject
 } from '@/features/workflows/template';
+import {
+  anthropicHandler,
+  openaiHandler,
+  geminiHandler
+} from '@/features/workflows/ai-handlers';
 
 export interface NodeExecutionContext {
   nodeId: string;
@@ -92,9 +97,9 @@ const NODE_HANDLERS: Record<NodeType, NodeHandler> = {
   HTTP_REQUEST: httpRequestHandler,
   GOOGLE_FORM_TRIGGER: stubHandler,
   STRIPE_TRIGGER: stubHandler,
-  ANTHROPIC: stubHandler,
-  GEMINI: stubHandler,
-  OPENAI: stubHandler,
+  ANTHROPIC: anthropicHandler,
+  GEMINI: geminiHandler,
+  OPENAI: openaiHandler,
   DISCORD: stubHandler,
   SLACK: stubHandler
 };
