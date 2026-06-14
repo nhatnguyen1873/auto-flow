@@ -12,6 +12,8 @@ import { inngest } from '@/inngest/client';
 import { getClientSubscriptionToken } from 'inngest/react';
 import { executionChannel } from '@/inngest/channels';
 
+import { triggerWorkflow } from '@/features/workflows/trigger';
+
 export const workflowRouter = createTRPCRouter({
   create: premiumProcedure
     .input(
@@ -220,22 +222,9 @@ export const workflowRouter = createTRPCRouter({
         });
       }
 
-      const { ids } = (await inngest.send({
-        name: 'app/workflow.execute',
-        data: {
-          workflowId: workflow.id,
-          userId: ctx.user.id
-        }
-      })) as unknown as { ids: string[] };
-
-      const inngestEventId = ids[0];
-
-      const execution = await db.execution.create({
-        data: {
-          workflowId: workflow.id,
-          status: 'RUNNING',
-          inngestEventId
-        }
+      const execution = await triggerWorkflow({
+        workflowId: workflow.id,
+        userId: ctx.user.id
       });
 
       return { executionId: execution.id };

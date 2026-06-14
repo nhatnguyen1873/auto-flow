@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { inngest } from '@/inngest/client';
+import { triggerWorkflow } from '@/features/workflows/trigger';
 
 export async function POST(req: NextRequest) {
   try {
@@ -45,25 +45,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Send the Inngest event to trigger workflow execution
-    const { ids } = (await inngest.send({
-      name: 'app/workflow.execute',
-      data: {
-        workflowId: workflow.id,
-        userId: workflow.userId,
-        triggerPayload: body
-      }
-    })) as unknown as { ids: string[] };
-
-    const inngestEventId = ids[0];
-
-    // Create an execution record
-    const execution = await db.execution.create({
-      data: {
-        workflowId: workflow.id,
-        status: 'RUNNING',
-        inngestEventId
-      }
+    // Trigger the workflow execution
+    const execution = await triggerWorkflow({
+      workflowId: workflow.id,
+      userId: workflow.userId,
+      triggerPayload: body
     });
 
     return NextResponse.json({

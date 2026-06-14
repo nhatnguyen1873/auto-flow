@@ -1,24 +1,24 @@
 ---
 trigger: model_decision
-description: this provides coding rules
+description: Apply these rules during any code generation, refactoring, or review task to minimize cognitive friction, restrict state explosion, and ensure the codebase can adapt to shifting requirements with minimal resistance.
 ---
 
-# AI Coding Agent Core Directives
+# Coding Rules
 
-## 1. Mental Model: Code is a Liability
+## 1. Maximize Understandability (Minimize Cognitive Load)
 
-- **Optimize for Deletion:** Write code that is easy to delete or replace, not just easy to extend. Avoid deep inheritance.
-- **Duplication > Wrong Abstraction:** Do not abstract prematurely. Accept localized repetition if it prevents tight coupling between unrelated features.
-- **Zero Magic:** No hidden side-effects, clever tricks, or implicit framework behaviors. Plain, boring, explicit code is superior.
+- **Localize State:** Keep mutable state tightly bounded. Avoid global or shared mutable states that require tracking across multiple files.
+- **Linear Execution:** Write code that reads from top to bottom. Avoid deep nesting, unnecessary callbacks, or clever one-liners that obscure intent.
+- **Semantic Naming:** Name variables, functions, and classes after the real-world domain concepts they represent, not their underlying data types or technical implementation details.
 
-## 2. Cognitive Load Reduction
+## 2. Isolate the Blast Radius (Design for Change)
 
-- **Locality of Behavior:** Keep related logic, state, and data close together. A developer must understand a function without jumping through multiple files.
-- **Strict Function Purity:** Maximize pure functions (same input, same output). Eliminate or isolate mutable global states.
-- **Small Surface Area:** Keep functions under 20 lines and files under 200 lines unless physically impossible. If it exceeds, the mental context is too wide.
+- **Separation of Concerns:** Uncouple pure business logic (calculations, rules) from side effects (I/O, database networks, UI).
+- **Composition over Hierarchy:** Build complex behavior by combining small, focused, independent modules rather than deep class inheritance hierarchies.
+- **Single Reason to Change:** Structure modules so that a change in an external dependency or business rule only forces a rewrite in one distinct place.
 
-## 3. Architecture for Change
+## 3. Ruthless Efficiency & Simplicity
 
-- **Data-Driven Boundaries:** Separate pure business logic (domain) from external infrastructure (DB, HTTP, Third-party APIs). Infrastructure changes; logic adapts.
-- **Fail Fast & Loud:** Validate inputs at the boundary. Throw explicit, context-rich errors immediately when an invariant is violated. Do not swallow exceptions.
-- **Predictable Naming:** Name variables and functions by what they _are_ and _do_ in the real world, not how they implement it technically (e.g., `isUserEligible` instead of `checkFlagAndStatus`).
+- **YAGNI (You Aren't Gonna Need It):** Never write code to support hypothetical future features. Code for the concrete constraints of today, designed cleanly enough to be adapted tomorrow.
+- **Prefer Duplication over Wrong Abstraction:** If two pieces of code look similar but serve different domain concepts, leave them duplicate. A premature abstraction is far more expensive to undo than merging duplicate code later.
+- **Dead Code Elimination:** Aggressively delete unused parameters, functions, and dead branches. Do not comment them out; trust version control.
