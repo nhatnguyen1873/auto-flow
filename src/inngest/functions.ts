@@ -18,9 +18,10 @@ export const processTask = inngest.createFunction(
 export const executeWorkflowFn = inngest.createFunction(
   { id: 'execute-workflow', triggers: { event: 'app/workflow.execute' } },
   async ({ event, step }) => {
-    const { workflowId, userId } = event.data as {
+    const { workflowId, userId, triggerPayload } = event.data as {
       workflowId: string;
       userId: string;
+      triggerPayload?: Record<string, unknown>;
     };
 
     // Fetch the full workflow with nodes and connections
@@ -52,7 +53,8 @@ export const executeWorkflowFn = inngest.createFunction(
         nodes: workflow.nodes as any,
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         connections: workflow.connections as any,
-        userId
+        userId,
+        triggerPayload
       });
     });
 

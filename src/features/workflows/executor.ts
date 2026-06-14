@@ -1,5 +1,5 @@
 import toposort from 'toposort';
-import type { Node, Connection } from '@/generated/prisma/client';
+import type { Node, Connection, NodeType } from '@/generated/prisma/client';
 import { getNodeHandler } from '@/features/workflows/node-handlers';
 import { inngest } from '@/inngest/client';
 import { executionChannel } from '@/inngest/channels';
@@ -20,13 +20,13 @@ async function broadcast(
 ): Promise<void> {
   await inngest.realtime.publish(executionChannel(executionId).event, event);
 }
-import type { NodeType } from '@/generated/prisma/enums';
 
 export interface ExecuteWorkflowParams {
   executionId: string;
   nodes: Node[];
   connections: Connection[];
   userId: string;
+  triggerPayload?: Record<string, unknown>;
 }
 
 export interface ExecuteWorkflowResult {
@@ -64,7 +64,8 @@ export async function executeWorkflow({
   executionId,
   nodes,
   connections,
-  userId
+  userId,
+  triggerPayload
 }: ExecuteWorkflowParams): Promise<ExecuteWorkflowResult> {
   // Build a lookup map for nodes by ID
   const nodeMap = new Map(nodes.map((n) => [n.id, n]));
@@ -99,6 +100,13 @@ export async function executeWorkflow({
       // (it may already exist inside data from the UI, but this guarantees it)
       if (node.credentialId && !nodeData.credentialId) {
         nodeData.credentialId = node.credentialId;
+      }
+
+      // Inject the webhook payload for trigger nodes
+      const isTriggerNode =
+        node.type === 'GOOGLE_FORM_TRIGGER' || node.type === 'STRIPE_TRIGGER';
+      if (isTriggerNode && triggerPayload) {
+        nodeData.webhookPayload = triggerPayload;
       }
 
       const result = await handler({

@@ -8,6 +8,12 @@ import {
   openaiHandler,
   geminiHandler
 } from '@/features/workflows/ai-handlers';
+import {
+  googleFormTriggerHandler,
+  stripeTriggerHandler,
+  discordHandler,
+  slackHandler
+} from '@/features/workflows/integration-handlers';
 
 export interface NodeExecutionContext {
   nodeId: string;
@@ -95,13 +101,13 @@ const NODE_HANDLERS: Record<NodeType, NodeHandler> = {
   INITIAL: stubHandler,
   MANUAL_TRIGGER: manualTriggerHandler,
   HTTP_REQUEST: httpRequestHandler,
-  GOOGLE_FORM_TRIGGER: stubHandler,
-  STRIPE_TRIGGER: stubHandler,
+  GOOGLE_FORM_TRIGGER: googleFormTriggerHandler,
+  STRIPE_TRIGGER: stripeTriggerHandler,
   ANTHROPIC: anthropicHandler,
   GEMINI: geminiHandler,
   OPENAI: openaiHandler,
-  DISCORD: stubHandler,
-  SLACK: stubHandler
+  DISCORD: discordHandler,
+  SLACK: slackHandler
 };
 
 export function getNodeHandler(type: NodeType): NodeHandler {
