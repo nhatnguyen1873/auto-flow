@@ -5,5 +5,5 @@
     "editor.defaultFormatter": "Prisma.prisma"
   },
 
-  "cSpell.words": ["inngest", "nuqs", "xyflow"]
+  "cSpell.words": ["inngest", "nuqs", "toposort", "xyflow"]
 }

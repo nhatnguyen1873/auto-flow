@@ -1,16 +1,18 @@
 ---
 trigger: model_decision
-description: Apply when importing, configuring, or rendering elements from src/components/ui. Ensures layout consistency and prevents CSS entropy by enforcing strict token compliance and a structured escalation path
+description: Apply this rule whenever you are generating, modifying, or refactoring code that renders user interface elements or consumes components from the src/components/ui directory.
 ---
 
-# UI Component Utilization
+# Rule: UI Simplicity and Component Integrity
 
-## Core Objective
+## Core Mandate
 
-Maximize the use of native component configurations within `src/components/ui` to maintain visual consistency and minimize CSS code entropy.
+Prioritize design system compliance and minimal code variance over custom visual adjustments. Maximize the usage of predefined component configurations.
 
-## Implementation Hierarchy
+## Execution Guidelines
 
-1. **Native Configuration:** Exhaust all built-in component props (`variant`, `size`, etc.) and internal configurations first.
-2. **Minimal Overrides:** If variations are required, apply the absolute minimum number of utility classes that strictly align with existing design tokens. Never use arbitrary values (e.g., `w-[13px]`).
-3. **Escalation Protocol:** If achieving the target design requires complex custom styling, structural overrides, or breaking component encapsulation, halt implementation. Present the issue to the user along with a proposed, token-compliant alternative.
+1. **Zero-Override Default:** Import and use components from `src/components/ui` exactly as they are designed. Rely strictly on their built-in props, arguments, and variants.
+2. **Prohibition of Custom Styling:** Do not add custom CSS, inline styles, or overriding utility classes (e.g., Tailwind) to alter the margins, padding, colors, typography, or borders of a UI component.
+3. **Strict Exception Handling:** If a layout absolutely demands customization that existing props cannot fulfill:
+   - Implement the modification using the simplest structural layout container possible (e.g., a wrapping flex/grid container).
+   - Do not duplicate or reverse-engineer existing component styles.

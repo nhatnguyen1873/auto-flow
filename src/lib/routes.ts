@@ -13,6 +13,7 @@ export const routes = {
   dashboard: {
     workflows: () => '/workflows',
     credentials: () => '/credentials',
-    executions: () => '/executions'
+    executions: () => '/executions',
+    executionDetails: (id: string) => `/executions/${id}`
   }
 } as const;
