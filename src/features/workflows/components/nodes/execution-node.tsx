@@ -1,6 +1,7 @@
 'use client';
 
-import { type ComponentType, type ReactNode, useCallback } from 'react';
+import { useCallback } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { Position, useReactFlow } from '@xyflow/react';
 
 import { BaseHandle } from '@/components/nodes/base-handle';
@@ -9,11 +10,10 @@ import {
   BaseNodeHeader,
   BaseNodeHeaderTitle
 } from '@/components/nodes/base-node';
-import {
-  NodeStatusIndicator,
-  type NodeStatus
-} from '@/components/nodes/node-status-indicator';
+import { NodeStatusIndicator } from '@/components/nodes/node-status-indicator';
+import type { NodeStatus } from '@/components/nodes/node-status-indicator';
 import { WorkflowNode } from '@/features/workflows/components/nodes/workflow-node';
+import { useNodeExecutionState } from '@/features/workflows/hooks/use-node-execution-state';
 
 export interface ExecutionNodeProps {
   id?: string;
@@ -39,10 +39,10 @@ export function ExecutionNode({
   showSettings,
   showDelete,
   onSettings,
-  data,
   children
 }: ExecutionNodeProps) {
   const { setNodes, setEdges } = useReactFlow();
+  const realTimeStatus = useNodeExecutionState(id || '');
 
   const handleDelete = useCallback(() => {
     if (!id) return;
@@ -52,8 +52,8 @@ export function ExecutionNode({
     );
   }, [id, setNodes, setEdges]);
 
-  // Use _status from node data (set during execution) as fallback
-  const effectiveStatus = status ?? (data?._status as NodeStatus | undefined);
+  // Use hook status with optional prop override
+  const effectiveStatus = status ?? realTimeStatus;
 
   return (
     <WorkflowNode

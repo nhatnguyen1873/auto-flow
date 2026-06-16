@@ -26,9 +26,8 @@ import { RunWorkflowButton } from '@/features/workflows/components/run-workflow-
 import { Button } from '@/components/ui/button';
 import { PlusIcon } from 'lucide-react';
 import type { NodeType } from '@/generated/prisma/enums';
-import type { NodeStatus } from '@/components/nodes/node-status-indicator';
-import type { NodeStatusUpdate } from '@/features/workflows/hooks/use-execution-stream';
 import { useTheme } from 'next-themes';
+import { WorkflowExecutionProvider } from '@/features/workflows/contexts/workflow-execution-context';
 
 interface EditorProps {
   workflowId: string;
@@ -42,9 +41,6 @@ export function Editor({ workflowId }: EditorProps) {
   const [nodes, setNodes] = useState<Node[]>(initialNodes);
   const [edges, setEdges] = useState<Edge[]>(initialEdges);
   const [addNodeOpen, setAddNodeOpen] = useState(false);
-  const [nodeStatuses, setNodeStatuses] = useState<Map<string, NodeStatus>>(
-    new Map()
-  );
 
   const onNodesChange: OnNodesChange = useCallback(
     (changes) => setNodes((nds) => applyNodeChanges(changes, nds)),
@@ -97,33 +93,13 @@ export function Editor({ workflowId }: EditorProps) {
     [nodes]
   );
 
-  const handleNodeStatusChange = useCallback((update: NodeStatusUpdate) => {
-    setNodeStatuses((prev) => {
-      const next = new Map(prev);
-      next.set(update.nodeId, update.status);
-      return next;
-    });
-  }, []);
-
   const hasManualTrigger = nodes.some((node) => node.type === 'MANUAL_TRIGGER');
 
-  // Merge execution status into node data for the NodeStatusIndicator
-  const nodesWithStatus = nodes.map((node) => {
-    const status = nodeStatuses.get(node.id);
-    if (status) {
-      return {
-        ...node,
-        data: { ...node.data, _status: status }
-      };
-    }
-    return node;
-  });
-
   return (
-    <>
+    <WorkflowExecutionProvider>
       <ReactFlow
         colorMode={theme as 'light' | 'dark'}
-        nodes={nodesWithStatus}
+        nodes={nodes}
         edges={edges}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
@@ -138,12 +114,7 @@ export function Editor({ workflowId }: EditorProps) {
         <MiniMap />
 
         <Panel position='top-right' className='flex gap-2'>
-          {hasManualTrigger && (
-            <RunWorkflowButton
-              workflowId={workflowId}
-              onNodeStatusChange={handleNodeStatusChange}
-            />
-          )}
+          {hasManualTrigger && <RunWorkflowButton workflowId={workflowId} />}
           <Button
             type='button'
             onClick={() => setAddNodeOpen(true)}
@@ -167,6 +138,6 @@ export function Editor({ workflowId }: EditorProps) {
         onSubmit={handleAddNode}
         hasManualTrigger={hasManualTrigger}
       />
-    </>
+    </WorkflowExecutionProvider>
   );
 }

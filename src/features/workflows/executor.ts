@@ -4,21 +4,30 @@ import { getNodeHandler } from '@/features/workflows/node-handlers';
 import { inngest } from '@/inngest/client';
 import { executionChannel } from '@/inngest/channels';
 
-async function broadcast(
+async function broadcastNodeStatus(
   executionId: string,
   event: {
-    type:
-      | 'node:start'
-      | 'node:success'
-      | 'node:error'
-      | 'execution:complete'
-      | 'execution:error';
-    nodeId?: string;
+    status: 'start' | 'success' | 'error';
+    nodeId: string;
     data?: Record<string, unknown>;
     error?: string;
   }
 ): Promise<void> {
-  await inngest.realtime.publish(executionChannel(executionId).event, event);
+  await inngest.realtime.publish(
+    executionChannel(executionId).nodeStatus,
+    event
+  );
+}
+
+async function broadcastExecutionStatus(
+  executionId: string,
+  event: {
+    status: 'complete' | 'error';
+    data?: Record<string, unknown>;
+    error?: string;
+  }
+): Promise<void> {
+  await inngest.realtime.publish(executionChannel(executionId).status, event);
 }
 
 export interface ExecuteWorkflowParams {
@@ -87,8 +96,8 @@ export async function executeWorkflow({
     if (node.type === 'INITIAL') continue;
 
     // Broadcast node start
-    await broadcast(executionId, {
-      type: 'node:start',
+    await broadcastNodeStatus(executionId, {
+      status: 'start',
       nodeId: node.id
     });
 
@@ -122,8 +131,8 @@ export async function executeWorkflow({
       nodeOutputs[nodeId] = result.output;
 
       // Broadcast node success
-      await broadcast(executionId, {
-        type: 'node:success',
+      await broadcastNodeStatus(executionId, {
+        status: 'success',
         nodeId: node.id,
         data: result.output
       });
@@ -131,15 +140,15 @@ export async function executeWorkflow({
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';
 
       // Broadcast node error
-      await broadcast(executionId, {
-        type: 'node:error',
+      await broadcastNodeStatus(executionId, {
+        status: 'error',
         nodeId: node.id,
         error: errorMessage
       });
 
       // Broadcast execution error
-      await broadcast(executionId, {
-        type: 'execution:error',
+      await broadcastExecutionStatus(executionId, {
+        status: 'error',
         error: `Node ${node.name} (${node.id}) failed: ${errorMessage}`
       });
 
@@ -152,8 +161,8 @@ export async function executeWorkflow({
   }
 
   // Broadcast execution complete
-  await broadcast(executionId, {
-    type: 'execution:complete',
+  await broadcastExecutionStatus(executionId, {
+    status: 'complete',
     data: nodeOutputs
   });
 

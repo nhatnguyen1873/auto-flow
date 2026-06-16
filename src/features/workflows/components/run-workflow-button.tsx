@@ -7,36 +7,29 @@ import { useTRPC } from '@/trpc/client';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { useExecutionStream } from '@/features/workflows/hooks/use-execution-stream';
-import type { NodeStatusUpdate } from '@/features/workflows/hooks/use-execution-stream';
+import { useWorkflowExecution } from '@/features/workflows/contexts/workflow-execution-context';
 
 interface RunWorkflowButtonProps {
   workflowId: string;
-  onNodeStatusChange?: (update: NodeStatusUpdate) => void;
 }
 
-export function RunWorkflowButton({
-  workflowId,
-  onNodeStatusChange
-}: RunWorkflowButtonProps) {
+export function RunWorkflowButton({ workflowId }: RunWorkflowButtonProps) {
   const trpc = useTRPC();
-  const [executionId, setExecutionId] = useState<string | null>(null);
+  const { executionId, setExecutionId } = useWorkflowExecution();
   const [isRunning, setIsRunning] = useState(false);
 
   const handleComplete = useCallback(() => {
     setIsRunning(false);
-    setExecutionId(null);
     toast.success('Workflow executed successfully');
   }, []);
 
   const handleError = useCallback((error: string) => {
     setIsRunning(false);
-    setExecutionId(null);
     toast.error(error || 'Workflow execution failed');
   }, []);
 
   useExecutionStream({
     executionId,
-    onNodeUpdate: onNodeStatusChange,
     onComplete: handleComplete,
     onError: handleError
   });
@@ -45,6 +38,7 @@ export function RunWorkflowButton({
     trpc.workflow.execute.mutationOptions({
       onSuccess: (data) => {
         setExecutionId(data.executionId);
+        toast.success('Workflow started');
       },
       onError: (err) => {
         setIsRunning(false);
@@ -55,8 +49,9 @@ export function RunWorkflowButton({
 
   const handleRun = useCallback(() => {
     setIsRunning(true);
+    setExecutionId(null); // Reset node states for new execution
     executeMutation.mutate({ id: workflowId });
-  }, [workflowId, executeMutation]);
+  }, [workflowId, executeMutation, setExecutionId]);
 
   return (
     <Button

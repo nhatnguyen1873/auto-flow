@@ -13,7 +13,8 @@ export const env = createEnv({
     POLAR_ACCESS_TOKEN: z.string(),
     POLAR_SUCCESS_URL: z.url(),
     POLAR_RETURN_URL: z.url(),
-    CREDENTIAL_ENCRYPTION_SECRET: z.string().min(1)
+    CREDENTIAL_ENCRYPTION_SECRET: z.string().min(1),
+    INNGEST_DEV: z.string()
   },
   experimental__runtimeEnv: {}
 });

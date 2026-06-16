@@ -253,10 +253,11 @@ export const workflowRouter = createTRPCRouter({
         });
       }
 
-      return getClientSubscriptionToken(inngest, {
+      const token = await getClientSubscriptionToken(inngest, {
         channel: executionChannel(input.executionId),
-        topics: ['event']
+        topics: ['nodeStatus', 'status']
       });
+      return token;
     }),
 
   getOne: protectedProcedure
