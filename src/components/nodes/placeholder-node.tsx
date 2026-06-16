@@ -11,7 +11,7 @@ export type PlaceholderNodeProps = Partial<NodeProps> & {
 export function PlaceholderNode({ children, onClick }: PlaceholderNodeProps) {
   return (
     <BaseNode
-      className='bg-card w-[150px] border-dashed border-gray-400 p-2 text-center text-gray-400 shadow-none'
+      className='w-[150px] min-w-0 border-dashed border-gray-400 p-2 text-center text-gray-400 shadow-none'
       onClick={onClick}
     >
       {children}

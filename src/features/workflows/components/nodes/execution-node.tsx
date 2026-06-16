@@ -69,21 +69,17 @@ export function ExecutionNode({
       <BaseHandle type='target' position={Position.Top} />
 
       <NodeStatusIndicator status={effectiveStatus}>
-        <BaseNodeHeader className='bg-muted/30 border-b'>
+        <BaseNodeHeader>
           <div className='flex items-center gap-2'>
             <Icon className='text-muted-foreground h-4 w-4' />
-            <BaseNodeHeaderTitle className='text-sm font-medium'>
-              {name}
-            </BaseNodeHeaderTitle>
+            <BaseNodeHeaderTitle>{name}</BaseNodeHeaderTitle>
           </div>
           <span className='text-muted-foreground bg-muted rounded px-1.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase'>
             Action
           </span>
         </BaseNodeHeader>
 
-        <BaseNodeContent className='text-muted-foreground text-xs'>
-          {children}
-        </BaseNodeContent>
+        <BaseNodeContent>{children}</BaseNodeContent>
       </NodeStatusIndicator>
 
       {/* Source handle */}

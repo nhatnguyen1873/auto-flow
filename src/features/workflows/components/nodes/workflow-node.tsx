@@ -4,7 +4,6 @@ import { Settings, Trash2 } from 'lucide-react';
 
 import { BaseNode, BaseNodeFooter } from '@/components/nodes/base-node';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 
 export interface WorkflowNodeProps extends ComponentProps<typeof BaseNode> {
   name: string;
@@ -59,7 +58,7 @@ export function WorkflowNode({
         </NodeToolbar>
       )}
 
-      <BaseNode className={cn('min-w-[200px] shadow-md', className)} {...props}>
+      <BaseNode className={className} {...props}>
         {children}
 
         <BaseNodeFooter>
