@@ -53,9 +53,13 @@ const httpRequestHandler: NodeHandler = async ({ data, context }) => {
     throw new Error('HTTP Request node is missing an endpoint URL.');
   }
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 30000); // 30-second timeout
+
   const fetchOptions: RequestInit = {
     method,
-    headers: { 'Content-Type': 'application/json' }
+    headers: { 'Content-Type': 'application/json' },
+    signal: controller.signal
   };
 
   if (body && method !== 'GET' && method !== 'HEAD') {
@@ -63,8 +67,19 @@ const httpRequestHandler: NodeHandler = async ({ data, context }) => {
     fetchOptions.body = resolveTemplate(body, context);
   }
 
-  const response = await fetch(endpoint, fetchOptions);
-  const responseText = await response.text();
+  let response: Response;
+  let responseText: string;
+  try {
+    response = await fetch(endpoint, fetchOptions);
+    responseText = await response.text();
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new Error('HTTP Request node timed out after 30 seconds.');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timeoutId);
+  }
 
   let responseData: unknown;
   try {

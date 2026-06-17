@@ -14,7 +14,8 @@ export const env = createEnv({
     POLAR_SUCCESS_URL: z.url(),
     POLAR_RETURN_URL: z.url(),
     CREDENTIAL_ENCRYPTION_SECRET: z.string().min(1),
-    INNGEST_DEV: z.string()
+    INNGEST_DEV: z.string(),
+    STRIPE_WEBHOOK_SECRET: z.string().min(1)
   },
   experimental__runtimeEnv: {}
 });

@@ -13,6 +13,7 @@ import { getClientSubscriptionToken } from 'inngest/react';
 import { executionChannel } from '@/inngest/channels';
 
 import { triggerWorkflow } from '@/features/workflows/trigger';
+import toposort from 'toposort';
 
 export const workflowRouter = createTRPCRouter({
   create: premiumProcedure
@@ -123,6 +124,24 @@ export const workflowRouter = createTRPCRouter({
         throw new TRPCError({
           code: 'NOT_FOUND',
           message: 'Workflow not found'
+        });
+      }
+
+      // Cycle detection using toposort
+      const nodeIds = input.nodes.map((n) => n.id);
+      const edges: Array<[string, string]> = input.edges.map((e) => [
+        e.source,
+        e.target
+      ]);
+      try {
+        toposort.array(nodeIds, edges);
+      } catch (err) {
+        const isCyclic = err instanceof Error && /cycle/i.test(err.message);
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: isCyclic
+            ? 'Cyclic dependency detected. Workflows must be Directed Acyclic Graphs (DAGs).'
+            : 'Invalid workflow structure. All connected nodes must exist.'
         });
       }
 

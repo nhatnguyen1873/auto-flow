@@ -1,6 +1,9 @@
 import { inngest } from '@/inngest/client';
 import { db } from '@/lib/db';
-import { executeWorkflow } from '@/features/workflows/executor';
+import {
+  executeWorkflow,
+  type ExecuteWorkflowResult
+} from '@/features/workflows/executor';
 
 export const processTask = inngest.createFunction(
   { id: 'process-task', triggers: { event: 'app/task.created' } },
@@ -45,18 +48,34 @@ export const executeWorkflowFn = inngest.createFunction(
       });
     });
 
-    // Execute the workflow DAG
-    const result = await step.run('run-workflow', async () => {
-      return executeWorkflow({
-        executionId: execution.id,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        nodes: workflow.nodes as any,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        connections: workflow.connections as any,
-        userId,
-        triggerPayload
+    let result: ExecuteWorkflowResult;
+    try {
+      // Execute the workflow DAG
+      result = await step.run('run-workflow', async () => {
+        return executeWorkflow({
+          executionId: execution.id,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          nodes: workflow.nodes as any,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          connections: workflow.connections as any,
+          userId,
+          triggerPayload
+        });
       });
-    });
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+      await step.run('update-execution-failed', async () => {
+        await db.execution.update({
+          where: { id: execution.id },
+          data: {
+            status: 'FAILED',
+            error: `Workflow execution failed: ${errorMessage}`,
+            completedAt: new Date()
+          }
+        });
+      });
+      throw err;
+    }
 
     // Update the execution record with the result
     await step.run('update-execution', async () => {

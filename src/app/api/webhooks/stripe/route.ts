@@ -3,6 +3,9 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { triggerWorkflow } from '@/features/workflows/trigger';
 
+import { env } from '@/lib/env';
+import Stripe from 'stripe';
+
 export async function POST(req: NextRequest) {
   try {
     const workflowId = req.nextUrl.searchParams.get('workflowId');
@@ -18,7 +21,38 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
+    let body: Record<string, unknown>;
+
+    // Verify Stripe signature
+    const signature = req.headers.get('stripe-signature');
+    if (!signature) {
+      return NextResponse.json(
+        { success: false, error: 'Missing stripe-signature header' },
+        { status: 401 }
+      );
+    }
+
+    const rawBody = await req.text();
+    // Constructing event doesn't require a valid API key, but client initialization requires a string
+    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '');
+
+    try {
+      const event = stripe.webhooks.constructEvent(
+        rawBody,
+        signature,
+        env.STRIPE_WEBHOOK_SECRET
+      );
+      body = event as unknown as Record<string, unknown>;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Invalid signature';
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Webhook signature verification failed: ${msg}`
+        },
+        { status: 401 }
+      );
+    }
 
     // Validate the workflow and node exist
     const workflow = await db.workflow.findUnique({
