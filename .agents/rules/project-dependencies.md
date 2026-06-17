@@ -1,5 +1,5 @@
 ---
-trigger: model_decision
+trigger: manual
 description: this provides dependencies utilized in the project
 ---
 

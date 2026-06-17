@@ -1,5 +1,5 @@
 ---
-trigger: model_decision
+trigger: manual
 description: Apply this rule whenever you are generating, modifying, or refactoring code that renders user interface elements or consumes components from the src/components/ui directory.
 ---
 

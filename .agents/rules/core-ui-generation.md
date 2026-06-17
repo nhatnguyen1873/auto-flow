@@ -1,5 +1,5 @@
 ---
-trigger: model_decision
+trigger: manual
 description: Apply these rules strictly when initializing, generating, or refactoring any user interface component or application layout to maximize execution speed and human utility
 ---
 

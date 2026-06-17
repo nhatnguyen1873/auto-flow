@@ -4,23 +4,16 @@ import { useEffect, useRef } from 'react';
 import { useWorkflowExecution } from '@/features/workflows/contexts/workflow-execution-context';
 
 interface UseExecutionStreamOptions {
-  executionId?: string | null;
   onComplete?: () => void;
   onError?: (error: string) => void;
 }
 
 export function useExecutionStream({
-  executionId,
   onComplete,
   onError
-}: UseExecutionStreamOptions) {
-  const {
-    executionId: contextExecutionId,
-    executionStatus,
-    executionError
-  } = useWorkflowExecution();
-
-  const activeExecutionId = contextExecutionId || executionId;
+}: UseExecutionStreamOptions = {}) {
+  const { executionId, executionStatus, executionError } =
+    useWorkflowExecution();
 
   const onCompleteRef = useRef(onComplete);
   const onErrorRef = useRef(onError);
@@ -32,23 +25,23 @@ export function useExecutionStream({
   }, [onComplete, onError]);
 
   useEffect(() => {
-    if (!activeExecutionId) {
+    if (!executionId) {
       lastProcessedIdRef.current = null;
       return;
     }
 
     if (
       executionStatus === 'complete' &&
-      lastProcessedIdRef.current !== activeExecutionId
+      lastProcessedIdRef.current !== executionId
     ) {
-      lastProcessedIdRef.current = activeExecutionId;
+      lastProcessedIdRef.current = executionId;
       onCompleteRef.current?.();
     } else if (
       executionStatus === 'error' &&
-      lastProcessedIdRef.current !== activeExecutionId
+      lastProcessedIdRef.current !== executionId
     ) {
-      lastProcessedIdRef.current = activeExecutionId;
+      lastProcessedIdRef.current = executionId;
       onErrorRef.current?.(executionError || 'Workflow execution failed');
     }
-  }, [activeExecutionId, executionStatus, executionError]);
+  }, [executionId, executionStatus, executionError]);
 }

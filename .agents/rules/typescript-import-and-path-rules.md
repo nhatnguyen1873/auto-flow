@@ -1,5 +1,5 @@
 ---
-trigger: model_decision
+trigger: manual
 description: Apply these rules during TypeScript/JavaScript development and code reviews to enforce clean absolute path aliasing and optimize compilation/tree-shaking through explicit type-only imports
 ---
 

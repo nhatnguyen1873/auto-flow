@@ -1,6 +1,12 @@
 'use client';
 
-import { createContext, useContext, useState, useMemo } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  useMemo,
+  useCallback
+} from 'react';
 import type { ReactNode } from 'react';
 import { useRealtime } from 'inngest/react';
 import { useTRPC } from '@/trpc/client';
@@ -46,7 +52,8 @@ export function WorkflowExecutionProvider({
     }
 
     const statuses: Record<string, NodeStatus> = {};
-    for (const msg of messages.all) {
+    for (let i = messages.all.length - 1; i >= 0; i--) {
+      const msg = messages.all[i];
       if (msg.topic === 'nodeStatus') {
         const payload = msg.data as
           | {
@@ -54,7 +61,7 @@ export function WorkflowExecutionProvider({
               nodeId: string;
             }
           | undefined;
-        if (payload?.nodeId) {
+        if (payload?.nodeId && !(payload.nodeId in statuses)) {
           const statusMap: Record<string, NodeStatus> = {
             start: 'loading',
             success: 'success',
@@ -75,7 +82,8 @@ export function WorkflowExecutionProvider({
     let currentStatus: 'running' | 'complete' | 'error' = 'running';
     let currentError: string | null = null;
 
-    for (const msg of messages.all) {
+    for (let i = messages.all.length - 1; i >= 0; i--) {
+      const msg = messages.all[i];
       if (msg.topic === 'status') {
         const payload = msg.data as
           | {
@@ -85,9 +93,11 @@ export function WorkflowExecutionProvider({
           | undefined;
         if (payload?.status === 'complete') {
           currentStatus = 'complete';
+          break;
         } else if (payload?.status === 'error') {
           currentStatus = 'error';
           currentError = payload.error || 'Workflow execution failed';
+          break;
         }
       }
     }
@@ -95,20 +105,32 @@ export function WorkflowExecutionProvider({
     return { executionStatus: currentStatus, executionError: currentError };
   }, [messages.all, executionId]);
 
-  const getNodeStatus = (nodeId: string): NodeStatus => {
-    return nodeStatuses[nodeId] || 'initial';
-  };
+  const getNodeStatus = useCallback(
+    (nodeId: string): NodeStatus => {
+      return nodeStatuses[nodeId] || 'initial';
+    },
+    [nodeStatuses]
+  );
+
+  const contextValue = useMemo(
+    () => ({
+      executionId,
+      setExecutionId,
+      getNodeStatus,
+      executionStatus,
+      executionError
+    }),
+    [
+      executionId,
+      setExecutionId,
+      getNodeStatus,
+      executionStatus,
+      executionError
+    ]
+  );
 
   return (
-    <WorkflowExecutionContext.Provider
-      value={{
-        executionId,
-        setExecutionId,
-        getNodeStatus,
-        executionStatus,
-        executionError
-      }}
-    >
+    <WorkflowExecutionContext.Provider value={contextValue}>
       {children}
     </WorkflowExecutionContext.Provider>
   );

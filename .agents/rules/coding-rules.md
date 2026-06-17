@@ -1,5 +1,5 @@
 ---
-trigger: model_decision
+trigger: manual
 description: Apply this to any AI agent tasked with software architecture, code generation, refactoring, or code review.
 ---
 

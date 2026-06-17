@@ -15,7 +15,7 @@ interface RunWorkflowButtonProps {
 
 export function RunWorkflowButton({ workflowId }: RunWorkflowButtonProps) {
   const trpc = useTRPC();
-  const { executionId, setExecutionId } = useWorkflowExecution();
+  const { setExecutionId } = useWorkflowExecution();
   const [isRunning, setIsRunning] = useState(false);
 
   const handleComplete = useCallback(() => {
@@ -29,7 +29,6 @@ export function RunWorkflowButton({ workflowId }: RunWorkflowButtonProps) {
   }, []);
 
   useExecutionStream({
-    executionId,
     onComplete: handleComplete,
     onError: handleError
   });
