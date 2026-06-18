@@ -13,14 +13,12 @@ interface SaveWorkflowButtonProps {
   workflowId: string;
   nodes: Node[];
   edges: Edge[];
-  onSaveSuccess?: () => void;
 }
 
 export function SaveWorkflowButton({
   workflowId,
   nodes,
-  edges,
-  onSaveSuccess
+  edges
 }: SaveWorkflowButtonProps) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -39,7 +37,6 @@ export function SaveWorkflowButton({
       },
       onSuccess: () => {
         toast.success('Workflow saved successfully');
-        onSaveSuccess?.();
       },
       onSettled: () => {
         // Invalidate queries to synchronize database state with frontend

@@ -21,9 +21,10 @@ export const processTask = inngest.createFunction(
 export const executeWorkflowFn = inngest.createFunction(
   { id: 'execute-workflow', triggers: { event: 'app/workflow.execute' } },
   async ({ event, step }) => {
-    const { workflowId, userId, triggerPayload } = event.data as {
+    const { workflowId, userId, executionId, triggerPayload } = event.data as {
       workflowId: string;
       userId: string;
+      executionId: string;
       triggerPayload?: Record<string, unknown>;
     };
 
@@ -39,28 +40,26 @@ export const executeWorkflowFn = inngest.createFunction(
     });
 
     // Find the execution record associated with this event
-    const execution = await step.run('find-execution', async () => {
-      return db.execution.findFirstOrThrow({
+    const execution = await step.run('fetch-execution', async () => {
+      return db.execution.findUniqueOrThrow({
         where: {
-          workflowId,
-          inngestEventId: event.id
+          id: executionId
         }
       });
     });
 
     let result: ExecuteWorkflowResult;
     try {
-      // Execute the workflow DAG
-      result = await step.run('run-workflow', async () => {
-        return executeWorkflow({
-          executionId: execution.id,
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          nodes: workflow.nodes as any,
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          connections: workflow.connections as any,
-          userId,
-          triggerPayload
-        });
+      // Execute the workflow DAG (nodes will run in individual steps internally)
+      result = await executeWorkflow({
+        executionId: execution.id,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        nodes: workflow.nodes as any,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        connections: workflow.connections as any,
+        userId,
+        triggerPayload,
+        step
       });
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';

@@ -3,6 +3,7 @@ import type { Node, Connection, NodeType } from '@/generated/prisma/client';
 import { getNodeHandler } from '@/features/workflows/node-handlers';
 import { inngest } from '@/inngest/client';
 import { executionChannel } from '@/inngest/channels';
+import type { GetStepTools } from 'inngest';
 
 async function broadcastNodeStatus(
   executionId: string,
@@ -36,6 +37,7 @@ export interface ExecuteWorkflowParams {
   connections: Connection[];
   userId: string;
   triggerPayload?: Record<string, unknown>;
+  step: GetStepTools<typeof inngest>;
 }
 
 export interface ExecuteWorkflowResult {
@@ -74,7 +76,8 @@ export async function executeWorkflow({
   nodes,
   connections,
   userId,
-  triggerPayload
+  triggerPayload,
+  step
 }: ExecuteWorkflowParams): Promise<ExecuteWorkflowResult> {
   // Build a lookup map for nodes by ID
   const nodeMap = new Map(nodes.map((n) => [n.id, n]));
@@ -95,12 +98,6 @@ export async function executeWorkflow({
     // Skip INITIAL placeholder nodes
     if (node.type === 'INITIAL') continue;
 
-    // Broadcast node start
-    await broadcastNodeStatus(executionId, {
-      status: 'start',
-      nodeId: node.id
-    });
-
     try {
       const handler = getNodeHandler(node.type as NodeType);
       const nodeData = (node.data as Record<string, unknown>) ?? {};
@@ -118,24 +115,34 @@ export async function executeWorkflow({
         nodeData.webhookPayload = triggerPayload;
       }
 
-      const result = await handler({
-        nodeId: node.id,
-        nodeType: node.type as NodeType,
-        data: nodeData,
-        context: { ...accumulatedContext },
-        userId
+      const result = await step.run(`execute-node-${node.id}`, async () => {
+        // Broadcast node start
+        await broadcastNodeStatus(executionId, {
+          status: 'start',
+          nodeId: node.id
+        });
+
+        const res = await handler({
+          nodeId: node.id,
+          nodeType: node.type as NodeType,
+          data: nodeData,
+          context: { ...accumulatedContext },
+          userId
+        });
+
+        // Broadcast node success
+        await broadcastNodeStatus(executionId, {
+          status: 'success',
+          nodeId: node.id,
+          data: res.output
+        });
+
+        return res;
       });
 
       // Merge this node's output into the accumulated context
       Object.assign(accumulatedContext, result.output);
       nodeOutputs[nodeId] = result.output;
-
-      // Broadcast node success
-      await broadcastNodeStatus(executionId, {
-        status: 'success',
-        nodeId: node.id,
-        data: result.output
-      });
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';
 

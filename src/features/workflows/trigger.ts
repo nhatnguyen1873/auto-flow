@@ -1,6 +1,7 @@
 import { db } from '@/lib/db';
 import { inngest } from '@/inngest/client';
 import type { Execution } from '@/generated/prisma/client';
+import { randomUUID } from 'crypto';
 
 interface TriggerWorkflowParams {
   workflowId: string;
@@ -9,31 +10,55 @@ interface TriggerWorkflowParams {
 }
 
 /**
- * Triggers a workflow execution by sending an event to Inngest and creating an execution record.
+ * Triggers a workflow execution by creating an execution record and sending an event to Inngest.
  */
 export async function triggerWorkflow({
   workflowId,
   userId,
   triggerPayload
 }: TriggerWorkflowParams): Promise<Execution> {
-  // Send the Inngest event to trigger workflow execution
-  const { ids } = (await inngest.send({
-    name: 'app/workflow.execute',
-    data: {
-      workflowId,
-      userId,
-      triggerPayload
-    }
-  })) as unknown as { ids: string[] };
+  const tempEventId = `pending-${randomUUID()}`;
 
-  const inngestEventId = ids[0];
-
-  // Create an execution record
-  return db.execution.create({
+  // 1. Create the execution record first
+  const execution = await db.execution.create({
     data: {
       workflowId,
       status: 'RUNNING',
-      inngestEventId
+      inngestEventId: tempEventId
     }
   });
+
+  try {
+    // 2. Send the Inngest event to trigger workflow execution
+    const { ids } = (await inngest.send({
+      name: 'app/workflow.execute',
+      data: {
+        workflowId,
+        userId,
+        executionId: execution.id,
+        triggerPayload
+      }
+    })) as unknown as { ids: string[] };
+
+    const actualEventId = ids[0];
+
+    // 3. Update the execution record with the actual event ID
+    return await db.execution.update({
+      where: { id: execution.id },
+      data: {
+        inngestEventId: actualEventId
+      }
+    });
+  } catch (error) {
+    // If sending the event failed, fail the execution record
+    await db.execution.update({
+      where: { id: execution.id },
+      data: {
+        status: 'FAILED',
+        error: `Failed to trigger workflow: ${error instanceof Error ? error.message : String(error)}`,
+        completedAt: new Date()
+      }
+    });
+    throw error;
+  }
 }

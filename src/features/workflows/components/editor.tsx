@@ -41,14 +41,6 @@ export function Editor({ workflowId }: EditorProps) {
   const [nodes, setNodes] = useState<Node[]>(initialNodes);
   const [edges, setEdges] = useState<Edge[]>(initialEdges);
   const [addNodeOpen, setAddNodeOpen] = useState(false);
-  const [shouldSync, setShouldSync] = useState(false);
-
-  // Synchronize local state with query details on demand (e.g. after a successful save)
-  if (shouldSync) {
-    setNodes(initialNodes);
-    setEdges(initialEdges);
-    setShouldSync(false);
-  }
 
   const onNodesChange: OnNodesChange = useCallback(
     (changes) => setNodes((nds) => applyNodeChanges(changes, nds)),
@@ -135,7 +127,6 @@ export function Editor({ workflowId }: EditorProps) {
             workflowId={workflowId}
             nodes={nodes}
             edges={edges}
-            onSaveSuccess={() => setShouldSync(true)}
           />
         </Panel>
       </ReactFlow>
