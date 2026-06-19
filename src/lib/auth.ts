@@ -10,8 +10,15 @@ export const auth = betterAuth({
   database: prismaAdapter(db, {
     provider: 'postgresql' // or "mysql", "postgresql", ...etc
   }),
+  baseURL: env.BETTER_AUTH_URL,
   emailAndPassword: {
     enabled: true
+  },
+  socialProviders: {
+    google: {
+      clientId: env.GOOGLE_CLIENT_ID,
+      clientSecret: env.GOOGLE_CLIENT_SECRET
+    }
   },
   user: {
     deleteUser: {
