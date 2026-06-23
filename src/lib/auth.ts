@@ -11,6 +11,12 @@ export const auth = betterAuth({
     provider: 'postgresql' // or "mysql", "postgresql", ...etc
   }),
   baseURL: env.BETTER_AUTH_URL,
+  session: {
+    cookieCache: {
+      enabled: true,
+      maxAge: 5 * 60 // Cache duration in seconds
+    }
+  },
   emailAndPassword: {
     enabled: true
   },

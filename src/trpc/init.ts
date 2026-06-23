@@ -8,10 +8,7 @@ import { polarClient } from '@/lib/polar';
  * API route handler (where you pass the request headers).
  */
 export const createTRPCContext = async (opts: { headers: Headers }) => {
-  const session = await auth.api.getSession({
-    headers: opts.headers
-  });
-  return { session, headers: opts.headers };
+  return { headers: opts.headers };
 };
 
 // Avoid exporting the entire t-object
@@ -34,7 +31,10 @@ export const baseProcedure = t.procedure;
 
 export const protectedProcedure = baseProcedure.use(async (opts) => {
   const { ctx } = opts;
-  if (!ctx.session || !ctx.session.user) {
+  const session = await auth.api.getSession({
+    headers: ctx.headers
+  });
+  if (!session || !session.user) {
     throw new TRPCError({
       code: 'UNAUTHORIZED',
       message: 'You must be logged in to access this resource'
@@ -42,8 +42,8 @@ export const protectedProcedure = baseProcedure.use(async (opts) => {
   }
   return opts.next({
     ctx: {
-      session: ctx.session,
-      user: ctx.session.user
+      session,
+      user: session.user
     }
   });
 });
