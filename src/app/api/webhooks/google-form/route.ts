@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
-import { db } from '@/lib/db';
+import { prisma } from '@/lib/prisma';
 import { triggerWorkflow } from '@/features/workflows/trigger';
 
 export async function POST(req: NextRequest) {
@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
 
     // Validate the workflow and node exist
-    const workflow = await db.workflow.findUnique({
+    const workflow = await prisma.workflow.findUnique({
       where: { id: workflowId },
       include: {
         nodes: { where: { id: nodeId, type: 'GOOGLE_FORM_TRIGGER' } }

@@ -5,7 +5,7 @@ import {
   protectedProcedure,
   premiumProcedure
 } from '@/trpc/init';
-import { db } from '@/lib/db';
+import { prisma } from '@/lib/prisma';
 import { PAGINATION } from '@/config/pagination';
 import { NodeType } from '@/generated/prisma/enums';
 import { inngest } from '@/inngest/client';
@@ -23,7 +23,7 @@ export const workflowRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      return db.workflow.create({
+      return prisma.workflow.create({
         data: {
           name: input.name,
           userId: ctx.user.id,
@@ -45,7 +45,7 @@ export const workflowRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const workflow = await db.workflow.findUnique({
+      const workflow = await prisma.workflow.findUnique({
         where: { id: input.id }
       });
 
@@ -56,7 +56,7 @@ export const workflowRouter = createTRPCRouter({
         });
       }
 
-      return db.workflow.delete({
+      return prisma.workflow.delete({
         where: { id: input.id }
       });
     }),
@@ -69,7 +69,7 @@ export const workflowRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const workflow = await db.workflow.findUnique({
+      const workflow = await prisma.workflow.findUnique({
         where: { id: input.id }
       });
 
@@ -80,7 +80,7 @@ export const workflowRouter = createTRPCRouter({
         });
       }
 
-      return db.workflow.update({
+      return prisma.workflow.update({
         where: { id: input.id },
         data: {
           name: input.name
@@ -116,7 +116,7 @@ export const workflowRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const workflow = await db.workflow.findUnique({
+      const workflow = await prisma.workflow.findUnique({
         where: { id: input.id }
       });
 
@@ -145,7 +145,7 @@ export const workflowRouter = createTRPCRouter({
         });
       }
 
-      return db.$transaction(async (tx) => {
+      return prisma.$transaction(async (tx) => {
         // Delete all connections first
         await tx.connection.deleteMany({
           where: { workflowId: input.id }
@@ -217,7 +217,7 @@ export const workflowRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const workflow = await db.workflow.findUnique({
+      const workflow = await prisma.workflow.findUnique({
         where: { id: input.id },
         include: { nodes: true }
       });
@@ -256,7 +256,7 @@ export const workflowRouter = createTRPCRouter({
       })
     )
     .query(async ({ input, ctx }) => {
-      const execution = await db.execution.findUnique({
+      const execution = await prisma.execution.findUnique({
         where: { id: input.executionId },
         include: {
           workflow: {
@@ -286,7 +286,7 @@ export const workflowRouter = createTRPCRouter({
       })
     )
     .query(async ({ input, ctx }) => {
-      const workflow = await db.workflow.findUnique({
+      const workflow = await prisma.workflow.findUnique({
         where: { id: input.id },
         include: {
           nodes: true,
@@ -333,7 +333,7 @@ export const workflowRouter = createTRPCRouter({
       };
 
       const [items, total] = await Promise.all([
-        db.workflow.findMany({
+        prisma.workflow.findMany({
           where,
           skip: (page - 1) * size,
           take: size,
@@ -341,7 +341,7 @@ export const workflowRouter = createTRPCRouter({
             createdAt: 'desc'
           }
         }),
-        db.workflow.count({ where })
+        prisma.workflow.count({ where })
       ]);
 
       return {

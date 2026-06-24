@@ -2,12 +2,12 @@ import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { polar, checkout, portal } from '@polar-sh/better-auth';
 
-import { db } from '@/lib/db';
+import { prisma } from '@/lib/prisma';
 import { polarClient } from '@/lib/polar';
 import { env } from '@/lib/env';
 
 export const auth = betterAuth({
-  database: prismaAdapter(db, {
+  database: prismaAdapter(prisma, {
     provider: 'postgresql' // or "mysql", "postgresql", ...etc
   }),
   baseURL: env.BETTER_AUTH_URL,

@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
-import { db } from '@/lib/db';
+import { prisma } from '@/lib/prisma';
 import { triggerWorkflow } from '@/features/workflows/trigger';
 
 import { env } from '@/lib/env';
@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Validate the workflow and node exist
-    const workflow = await db.workflow.findUnique({
+    const workflow = await prisma.workflow.findUnique({
       where: { id: workflowId },
       include: {
         nodes: { where: { id: nodeId, type: 'STRIPE_TRIGGER' } }

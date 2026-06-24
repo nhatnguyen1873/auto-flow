@@ -2,7 +2,7 @@ import { generateText } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
 import { createAnthropic } from '@ai-sdk/anthropic';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
-import { db } from '@/lib/db';
+import { prisma } from '@/lib/prisma';
 import { decrypt } from '@/features/credentials/utils/encryption';
 import {
   resolveTemplate,
@@ -79,7 +79,7 @@ async function executeAINode(
   }
 
   // Fetch and decrypt the API key
-  const credential = await db.credential.findUnique({
+  const credential = await prisma.credential.findUnique({
     where: { id: credentialId }
   });
 

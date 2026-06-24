@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
 import { createTRPCRouter, protectedProcedure } from '@/trpc/init';
-import { db } from '@/lib/db';
+import { prisma } from '@/lib/prisma';
 import { PAGINATION } from '@/config/pagination';
 import { encrypt } from '@/features/credentials/utils/encryption';
 import { CredentialType } from '@/generated/prisma/enums';
@@ -22,7 +22,7 @@ export const credentialRouter = createTRPCRouter({
     .mutation(async ({ input, ctx }) => {
       const encryptedValue = encrypt(input.value);
 
-      return db.credential.create({
+      return prisma.credential.create({
         data: {
           name: input.name,
           type: input.type,
@@ -46,7 +46,7 @@ export const credentialRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const credential = await db.credential.findUnique({
+      const credential = await prisma.credential.findUnique({
         where: { id: input.id }
       });
 
@@ -57,16 +57,17 @@ export const credentialRouter = createTRPCRouter({
         });
       }
 
-      const updateData: Parameters<typeof db.credential.update>[0]['data'] = {
-        name: input.name,
-        type: input.type
-      };
+      const updateData: Parameters<typeof prisma.credential.update>[0]['data'] =
+        {
+          name: input.name,
+          type: input.type
+        };
 
       if (input.value && input.value.trim() !== '') {
         updateData.value = encrypt(input.value);
       }
 
-      return db.credential.update({
+      return prisma.credential.update({
         where: { id: input.id },
         data: updateData
       });
@@ -79,7 +80,7 @@ export const credentialRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const credential = await db.credential.findUnique({
+      const credential = await prisma.credential.findUnique({
         where: { id: input.id }
       });
 
@@ -90,7 +91,7 @@ export const credentialRouter = createTRPCRouter({
         });
       }
 
-      const inUseNode = await db.node.findFirst({
+      const inUseNode = await prisma.node.findFirst({
         where: { credentialId: input.id }
       });
 
@@ -102,7 +103,7 @@ export const credentialRouter = createTRPCRouter({
         });
       }
 
-      return db.credential.delete({
+      return prisma.credential.delete({
         where: { id: input.id }
       });
     }),
@@ -114,7 +115,7 @@ export const credentialRouter = createTRPCRouter({
       })
     )
     .query(async ({ input, ctx }) => {
-      const credential = await db.credential.findUnique({
+      const credential = await prisma.credential.findUnique({
         where: { id: input.id },
         select: {
           id: true,
@@ -171,7 +172,7 @@ export const credentialRouter = createTRPCRouter({
       };
 
       const [items, total] = await Promise.all([
-        db.credential.findMany({
+        prisma.credential.findMany({
           where,
           skip: (page - 1) * size,
           take: size,
@@ -186,7 +187,7 @@ export const credentialRouter = createTRPCRouter({
             updatedAt: true
           }
         }),
-        db.credential.count({ where })
+        prisma.credential.count({ where })
       ]);
 
       return {

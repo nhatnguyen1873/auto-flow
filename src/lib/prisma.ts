@@ -10,10 +10,10 @@ const adapter = new PrismaNeon({
   connectionString: env.DATABASE_URL
 });
 
-export const db =
+export const prisma =
   globalForPrisma.prisma ||
   new PrismaClient({
     adapter
   });
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = db;
+if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;

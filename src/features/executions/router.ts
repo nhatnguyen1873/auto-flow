@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
 import { createTRPCRouter, protectedProcedure } from '@/trpc/init';
-import { db } from '@/lib/db';
+import { prisma } from '@/lib/prisma';
 import { PAGINATION } from '@/config/pagination';
 
 export const executionRouter = createTRPCRouter({
@@ -39,7 +39,7 @@ export const executionRouter = createTRPCRouter({
       };
 
       const [items, total] = await Promise.all([
-        db.execution.findMany({
+        prisma.execution.findMany({
           where,
           skip: (page - 1) * size,
           take: size,
@@ -55,7 +55,7 @@ export const executionRouter = createTRPCRouter({
             }
           }
         }),
-        db.execution.count({ where })
+        prisma.execution.count({ where })
       ]);
 
       return {
@@ -71,7 +71,7 @@ export const executionRouter = createTRPCRouter({
       })
     )
     .query(async ({ input, ctx }) => {
-      const execution = await db.execution.findUnique({
+      const execution = await prisma.execution.findUnique({
         where: { id: input.id },
         include: {
           workflow: {
@@ -103,7 +103,7 @@ export const executionRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const execution = await db.execution.findUnique({
+      const execution = await prisma.execution.findUnique({
         where: { id: input.id },
         include: {
           workflow: {
@@ -119,7 +119,7 @@ export const executionRouter = createTRPCRouter({
         });
       }
 
-      return db.execution.delete({
+      return prisma.execution.delete({
         where: { id: input.id }
       });
     })

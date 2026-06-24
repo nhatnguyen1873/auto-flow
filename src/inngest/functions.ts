@@ -1,5 +1,5 @@
 import { inngest } from '@/inngest/client';
-import { db } from '@/lib/db';
+import { prisma } from '@/lib/prisma';
 import {
   executeWorkflow,
   type ExecuteWorkflowResult
@@ -30,7 +30,7 @@ export const executeWorkflowFn = inngest.createFunction(
 
     // Fetch the full workflow with nodes and connections
     const workflow = await step.run('fetch-workflow', async () => {
-      return db.workflow.findUniqueOrThrow({
+      return prisma.workflow.findUniqueOrThrow({
         where: { id: workflowId },
         include: {
           nodes: true,
@@ -41,7 +41,7 @@ export const executeWorkflowFn = inngest.createFunction(
 
     // Find the execution record associated with this event
     const execution = await step.run('fetch-execution', async () => {
-      return db.execution.findUniqueOrThrow({
+      return prisma.execution.findUniqueOrThrow({
         where: {
           id: executionId
         }
@@ -64,7 +64,7 @@ export const executeWorkflowFn = inngest.createFunction(
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';
       await step.run('update-execution-failed', async () => {
-        await db.execution.update({
+        await prisma.execution.update({
           where: { id: execution.id },
           data: {
             status: 'FAILED',
@@ -78,7 +78,7 @@ export const executeWorkflowFn = inngest.createFunction(
 
     // Update the execution record with the result
     await step.run('update-execution', async () => {
-      await db.execution.update({
+      await prisma.execution.update({
         where: { id: execution.id },
         data: {
           status: result.success ? 'SUCCESS' : 'FAILED',

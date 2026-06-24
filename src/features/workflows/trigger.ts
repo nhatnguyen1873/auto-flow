@@ -1,4 +1,4 @@
-import { db } from '@/lib/db';
+import { prisma } from '@/lib/prisma';
 import { inngest } from '@/inngest/client';
 import type { Execution } from '@/generated/prisma/client';
 import { randomUUID } from 'crypto';
@@ -20,7 +20,7 @@ export async function triggerWorkflow({
   const tempEventId = `pending-${randomUUID()}`;
 
   // 1. Create the execution record first
-  const execution = await db.execution.create({
+  const execution = await prisma.execution.create({
     data: {
       workflowId,
       status: 'RUNNING',
@@ -43,7 +43,7 @@ export async function triggerWorkflow({
     const actualEventId = ids[0];
 
     // 3. Update the execution record with the actual event ID
-    return await db.execution.update({
+    return await prisma.execution.update({
       where: { id: execution.id },
       data: {
         inngestEventId: actualEventId
@@ -51,7 +51,7 @@ export async function triggerWorkflow({
     });
   } catch (error) {
     // If sending the event failed, fail the execution record
-    await db.execution.update({
+    await prisma.execution.update({
       where: { id: execution.id },
       data: {
         status: 'FAILED',
