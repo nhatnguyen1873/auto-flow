@@ -1,9 +1,9 @@
 allowBuilds:
-  '@prisma/engines': false
+  '@prisma/engines': true
   '@sentry/cli': false
   esbuild: false
   msw: false
-  prisma: false
+  prisma: true
   protobufjs: false
   sharp: false
   unrs-resolver: false
