@@ -1,3 +1,13 @@
-ignoredBuiltDependencies:
-  - sharp
-  - unrs-resolver
+allowBuilds:
+  '@prisma/engines': false
+  '@sentry/cli': false
+  esbuild: false
+  msw: false
+  prisma: false
+  protobufjs: false
+  sharp: false
+  unrs-resolver: false
+
+overrides:
+  '@types/react': 19.2.17
+  '@types/react-dom': 19.2.3
