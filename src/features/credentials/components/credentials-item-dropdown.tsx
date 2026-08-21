@@ -4,7 +4,8 @@ import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
-  DropdownMenuItem
+  DropdownMenuItem,
+  DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu';
 
 interface CredentialsItemDropdownProps {
@@ -31,14 +32,15 @@ export function CredentialsItemDropdown({
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end'>
         <DropdownMenuItem onClick={() => onEdit(credential.id)}>
-          <Edit2 className='text-muted-foreground size-3.5' />
+          <Edit2 className='text-muted-foreground size-4' />
           Edit credential
         </DropdownMenuItem>
+        <DropdownMenuSeparator />
         <DropdownMenuItem
           variant='destructive'
           onClick={() => onDelete(credential.id, credential.name)}
         >
-          <Trash2 className='size-3.5' />
+          <Trash2 className='size-4' />
           Delete credential
         </DropdownMenuItem>
       </DropdownMenuContent>

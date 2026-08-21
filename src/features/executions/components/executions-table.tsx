@@ -77,7 +77,7 @@ export function ExecutionsTableSkeleton() {
             <TableRow key={i}>
               <TableCell>
                 <div className='flex items-center gap-4'>
-                  <Skeleton className='size-8 rounded-xl' />
+                  <Skeleton className='size-9 rounded-xl' />
                   <div className='space-y-2'>
                     <Skeleton className='h-4 w-32' />
                     <Skeleton className='h-4 w-48' />
@@ -149,7 +149,7 @@ export function ExecutionsTable() {
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant='icon'>
-            <Activity className='text-muted-foreground/80 size-4' />
+            <Activity className='text-muted-foreground/80 size-5' />
           </EmptyMedia>
           <EmptyTitle>No executions found</EmptyTitle>
           <EmptyDescription>
@@ -188,7 +188,7 @@ export function ExecutionsTable() {
       case 'RUNNING':
         return (
           <Badge variant='outline' className='animate-pulse'>
-            <Clock className='size-4 animate-spin duration-3000' />
+            <Clock className='size-4 animate-spin' />
             Running
           </Badge>
         );
@@ -226,11 +226,11 @@ export function ExecutionsTable() {
             <TableRow key={execution.id} className='group'>
               <TableCell>
                 <div className='flex items-center gap-4'>
-                  <div className='bg-primary/5 text-primary border-primary/10 shadow-3xs group-hover:bg-primary/10 flex size-8 shrink-0 items-center justify-center rounded-xl border transition-colors'>
+                  <div className='bg-primary/5 text-primary border-primary/10 shadow-3xs group-hover:bg-primary/10 flex size-9 shrink-0 items-center justify-center rounded-xl border transition-colors'>
                     <Activity className='size-4' />
                   </div>
                   <div className='flex min-w-0 flex-col'>
-                    <span className='text-foreground max-w-50 truncate text-sm font-bold sm:max-w-75'>
+                    <span className='text-foreground max-w-50 truncate text-sm font-medium sm:max-w-[320px]'>
                       {execution.workflow?.name}
                     </span>
                     <span className='text-muted-foreground truncate font-mono text-sm select-all'>

@@ -25,14 +25,12 @@ export function ManualTriggerDialog({
       <DialogContent className='sm:max-w-lg'>
         <DialogHeader>
           <div className='flex items-center gap-3'>
-            <div className='rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-2.5 text-emerald-500'>
+            <div className='rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-2.5 text-emerald-500 shadow-2xs'>
               <Play className='h-5 w-5 fill-emerald-500/20' />
             </div>
             <div>
-              <DialogTitle className='text-lg font-semibold'>
-                Manual Trigger Settings
-              </DialogTitle>
-              <DialogDescription className='text-xs'>
+              <DialogTitle>Manual Trigger Settings</DialogTitle>
+              <DialogDescription>
                 Information and execution context for manual workflows.
               </DialogDescription>
             </div>

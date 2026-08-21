@@ -20,13 +20,13 @@ export const SpinnerLoadingIndicator = ({
 }) => {
   return (
     <div className='relative'>
-      <StatusBorder className='border-blue-700/40'>{children}</StatusBorder>
+      <StatusBorder className='border-primary/40'>{children}</StatusBorder>
 
       <div className='bg-background/50 absolute inset-0 z-50 rounded-[9px] backdrop-blur-xs' />
       <div className='absolute inset-0 z-50'>
-        <span className='absolute start-[calc(50%-1.25rem)] top-[calc(50%-1.25rem)] inline-block h-10 w-10 animate-ping rounded-full bg-blue-700/20' />
+        <span className='bg-primary/20 absolute start-[calc(50%-1.25rem)] top-[calc(50%-1.25rem)] inline-block h-10 w-10 animate-ping rounded-full' />
 
-        <LoaderCircle className='absolute start-[calc(50%-0.75rem)] top-[calc(50%-0.75rem)] size-6 animate-spin text-blue-700' />
+        <LoaderCircle className='text-primary absolute start-[calc(50%-0.75rem)] top-[calc(50%-0.75rem)] size-6 animate-spin' />
       </div>
     </div>
   );
@@ -58,7 +58,7 @@ export const BorderLoadingIndicator = ({
       `}
         </style>
         <div className='absolute inset-0 overflow-hidden rounded-[9px]'>
-          <div className='spinner rounded-full bg-[conic-gradient(from_0deg_at_50%_50%,rgb(42,67,233)_0deg,rgba(42,138,246,0)_360deg)]' />
+          <div className='spinner rounded-full bg-[conic-gradient(from_0deg_at_50%_50%,var(--primary)_0deg,transparent_360deg)]' />
         </div>
       </div>
       {children}
@@ -103,10 +103,12 @@ export const NodeStatusIndicator = ({
       }
     case 'success':
       return (
-        <StatusBorder className='border-emerald-600'>{children}</StatusBorder>
+        <StatusBorder className='border-emerald-500'>{children}</StatusBorder>
       );
     case 'error':
-      return <StatusBorder className='border-red-400'>{children}</StatusBorder>;
+      return (
+        <StatusBorder className='border-destructive'>{children}</StatusBorder>
+      );
     default:
       return <>{children}</>;
   }

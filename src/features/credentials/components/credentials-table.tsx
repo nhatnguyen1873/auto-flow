@@ -48,7 +48,7 @@ export function CredentialsTableSkeleton() {
             <TableHead>
               <Skeleton className='h-4 w-16' />
             </TableHead>
-            <TableHead className='w-[80px]'></TableHead>
+            <TableHead className='w-20'></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -56,12 +56,12 @@ export function CredentialsTableSkeleton() {
             <TableRow key={i}>
               <TableCell>
                 <div className='flex items-center gap-3'>
-                  <Skeleton className='size-9 animate-none animate-pulse' />
-                  <Skeleton className='h-4 w-44 animate-none animate-pulse' />
+                  <Skeleton className='size-9 rounded-xl' />
+                  <Skeleton className='h-4 w-44' />
                 </div>
               </TableCell>
               <TableCell>
-                <Skeleton className='h-5 w-20 animate-none animate-pulse' />
+                <Skeleton className='h-5 w-20 rounded-full' />
               </TableCell>
               <TableCell>
                 <Skeleton className='h-4 w-20' />
@@ -70,7 +70,7 @@ export function CredentialsTableSkeleton() {
                 <Skeleton className='h-4 w-20' />
               </TableCell>
               <TableCell className='text-right'>
-                <Skeleton className='ml-auto size-8 animate-none animate-pulse' />
+                <Skeleton className='ml-auto size-8' />
               </TableCell>
             </TableRow>
           ))}
@@ -145,7 +145,7 @@ export function CredentialsTable() {
             <TableHead>Provider</TableHead>
             <TableHead>Created</TableHead>
             <TableHead>Updated</TableHead>
-            <TableHead className='w-[80px]'></TableHead>
+            <TableHead className='w-20'></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -156,7 +156,7 @@ export function CredentialsTable() {
                   <div className='bg-primary/5 text-primary border-primary/10 shadow-3xs group-hover:bg-primary/10 flex size-9 shrink-0 items-center justify-center rounded-xl border transition-colors'>
                     <KeyRound className='size-4' />
                   </div>
-                  <span className='max-w-[200px] truncate font-medium sm:max-w-[320px]'>
+                  <span className='max-w-50 truncate font-medium sm:max-w-[320px]'>
                     {credential.name}
                   </span>
                 </div>

@@ -16,7 +16,6 @@ export interface WorkflowNodeProps extends ComponentProps<typeof BaseNode> {
 }
 
 export function WorkflowNode({
-  name,
   description,
   showSettings = true,
   showDelete = true,
@@ -61,14 +60,13 @@ export function WorkflowNode({
       <BaseNode className={className} {...props}>
         {children}
 
-        <BaseNodeFooter>
-          <p className='text-foreground w-full text-xs font-semibold'>{name}</p>
-          {description && (
+        {description && (
+          <BaseNodeFooter>
             <p className='text-muted-foreground w-full text-[11px] leading-snug'>
               {description}
             </p>
-          )}
-        </BaseNodeFooter>
+          </BaseNodeFooter>
+        )}
       </BaseNode>
     </>
   );

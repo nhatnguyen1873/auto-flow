@@ -63,7 +63,7 @@ export function TriggerNode({
       showDelete={showDelete}
       onSettings={onSettings}
       onDelete={handleDelete}
-      className={`border-l-4 ${accentColor}`}
+      className={`border-t-4 ${accentColor}`}
     >
       <NodeStatusIndicator status={effectiveStatus}>
         <BaseNodeHeader>

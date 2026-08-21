@@ -104,7 +104,7 @@ export function SignUpForm({ redirectUrl }: SignUpFormProps) {
       <div className='border-border bg-card/90 text-card-foreground flex w-full max-w-md flex-col gap-6 rounded-3xl border py-6 text-sm shadow-xl backdrop-blur-md'>
         <div className='grid auto-rows-min items-start gap-1.5 px-6 text-center'>
           <div>
-            <h1 className='text-foreground text-2xl font-bold tracking-tight'>
+            <h1 className='font-heading text-foreground text-2xl font-bold tracking-tight'>
               Create an Account
             </h1>
           </div>

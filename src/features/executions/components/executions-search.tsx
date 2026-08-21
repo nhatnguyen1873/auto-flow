@@ -65,7 +65,7 @@ export function ExecutionsSearch() {
               size='icon-xs'
               variant='ghost'
             >
-              <X className='size-4' />
+              <X className='size-3' />
             </InputGroupButton>
           </InputGroupAddon>
         )}

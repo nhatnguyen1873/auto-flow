@@ -18,10 +18,8 @@ export function ExecutionsList() {
 
       {/* Main Content with Suspense Loading Skeletons */}
       <Suspense fallback={<ExecutionsTableSkeleton />}>
-        <div className='flex flex-col gap-4'>
-          <ExecutionsTable />
-          <ExecutionsPagination />
-        </div>
+        <ExecutionsTable />
+        <ExecutionsPagination />
       </Suspense>
     </div>
   );

@@ -42,7 +42,7 @@ export function WorkflowsListSkeleton() {
               <TableHead>
                 <Skeleton className='h-4 w-16' />
               </TableHead>
-              <TableHead className='w-[80px]'></TableHead>
+              <TableHead className='w-20'></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

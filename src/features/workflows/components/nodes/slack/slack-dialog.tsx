@@ -111,11 +111,9 @@ export function SlackDialog({
             <div className='rounded-xl border border-rose-500/20 bg-rose-500/10 p-2.5 text-rose-500 shadow-2xs'>
               <Hash className='h-5 w-5' />
             </div>
-            <div className='flex flex-col gap-0.5'>
-              <DialogTitle className='text-lg font-semibold tracking-tight'>
-                Configure Slack Message
-              </DialogTitle>
-              <DialogDescription className='text-muted-foreground text-xs'>
+            <div>
+              <DialogTitle>Configure Slack Message</DialogTitle>
+              <DialogDescription>
                 Set up Webhook destination and construct dynamic notification
                 messages.
               </DialogDescription>

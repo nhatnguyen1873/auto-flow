@@ -9,7 +9,7 @@ const Editor = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className='border-border/40 bg-muted/10 min-h-100 w-full flex-1 animate-pulse rounded-xl border' />
+      <div className='border-border/40 bg-muted/10 h-[calc(100vh-12rem)] min-h-125 w-full flex-1 animate-pulse rounded-2xl border' />
     )
   }
 );
@@ -20,10 +20,12 @@ interface WorkflowDetailsProps {
 
 export function WorkflowDetails({ workflowId }: WorkflowDetailsProps) {
   return (
-    <div className='mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 py-6'>
+    <div className='flex w-full flex-1 flex-col gap-4'>
       <WorkflowDetailsHeader workflowId={workflowId} />
 
-      <Editor key={workflowId} workflowId={workflowId} />
+      <div className='border-border/40 bg-card/40 relative h-[calc(100vh-12rem)] min-h-125 w-full flex-1 overflow-hidden rounded-2xl border shadow-xs'>
+        <Editor key={workflowId} workflowId={workflowId} />
+      </div>
     </div>
   );
 }

@@ -115,11 +115,9 @@ export function GoogleFormTriggerDialog({
             <div className='rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-2.5 text-emerald-500 shadow-2xs'>
               <ClipboardList className='h-5 w-5' />
             </div>
-            <div className='flex flex-col gap-0.5'>
-              <DialogTitle className='text-lg font-semibold tracking-tight'>
-                Google Form Trigger Settings
-              </DialogTitle>
-              <DialogDescription className='text-muted-foreground text-xs'>
+            <div>
+              <DialogTitle>Google Form Trigger Settings</DialogTitle>
+              <DialogDescription>
                 Automatically trigger workflows on new form responses.
               </DialogDescription>
             </div>
@@ -283,11 +281,7 @@ export function GoogleFormTriggerDialog({
         </div>
 
         <DialogFooter>
-          <Button
-            type='button'
-            onClick={() => onOpenChange(false)}
-            className='w-full sm:w-auto'
-          >
+          <Button type='button' onClick={() => onOpenChange(false)}>
             Close Settings
           </Button>
         </DialogFooter>

@@ -130,7 +130,7 @@ export function ExecutionDetails({ executionId }: ExecutionDetailsProps) {
       case 'RUNNING':
         return (
           <Badge variant='outline' className='animate-pulse'>
-            <Clock className='size-4 animate-spin text-blue-500 duration-3000' />
+            <Clock className='size-4 animate-spin text-blue-500' />
             Running
           </Badge>
         );
@@ -178,7 +178,7 @@ export function ExecutionDetails({ executionId }: ExecutionDetailsProps) {
       <div className='border-border/40 flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-center sm:justify-between'>
         <div className='space-y-2'>
           <div className='flex flex-wrap items-center gap-4'>
-            <h1 className='text-foreground text-lg font-bold tracking-tight'>
+            <h1 className='font-heading text-foreground text-3xl font-semibold tracking-tight'>
               {execution.workflow?.name}
             </h1>
             {getStatusBadge(execution.status)}
@@ -318,7 +318,7 @@ export function ExecutionDetails({ executionId }: ExecutionDetailsProps) {
                               </div>
                               <div className='ml-auto pr-4'>
                                 <Badge variant='outline'>
-                                  <span className='font-mono text-sm'>
+                                  <span className='font-mono text-xs'>
                                     Step {index}
                                   </span>
                                 </Badge>

@@ -7,7 +7,8 @@ import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
-  DropdownMenuItem
+  DropdownMenuItem,
+  DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu';
 
 interface WorkflowItemDropdownProps {
@@ -35,19 +36,20 @@ export function WorkflowItemDropdown({
       <DropdownMenuContent align='end'>
         <DropdownMenuItem asChild>
           <Link href={`/workflows/${workflow.id}`}>
-            <Eye className='text-muted-foreground size-3.5' />
+            <Eye className='text-muted-foreground size-4' />
             View details
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => onRename(workflow.id, workflow.name)}>
-          <Edit2 className='text-muted-foreground size-3.5' />
+          <Edit2 className='text-muted-foreground size-4' />
           Update name
         </DropdownMenuItem>
+        <DropdownMenuSeparator />
         <DropdownMenuItem
           variant='destructive'
           onClick={() => onDelete(workflow.id, workflow.name)}
         >
-          <Trash2 className='size-3.5' />
+          <Trash2 className='size-4' />
           Delete workflow
         </DropdownMenuItem>
       </DropdownMenuContent>

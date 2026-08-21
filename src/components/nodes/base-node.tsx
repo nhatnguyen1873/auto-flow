@@ -55,7 +55,7 @@ export function BaseNodeHeaderTitle({
   return (
     <h3
       data-slot='base-node-title'
-      className={cn('user-select-none flex-1 text-sm font-semibold', className)}
+      className={cn('flex-1 text-sm font-semibold select-none', className)}
       {...props}
     />
   );

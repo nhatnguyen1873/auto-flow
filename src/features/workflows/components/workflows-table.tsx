@@ -42,7 +42,7 @@ export function WorkflowsTableSkeleton() {
             <TableHead>
               <Skeleton className='h-4 w-16' />
             </TableHead>
-            <TableHead className='w-[80px]'></TableHead>
+            <TableHead className='w-20'></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -125,7 +125,7 @@ export function WorkflowsTable() {
             <TableHead>Name</TableHead>
             <TableHead>Created</TableHead>
             <TableHead>Updated</TableHead>
-            <TableHead className='w-[80px]'></TableHead>
+            <TableHead className='w-20'></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -136,7 +136,7 @@ export function WorkflowsTable() {
                   <div className='bg-primary/5 text-primary border-primary/10 shadow-3xs group-hover:bg-primary/10 flex size-9 shrink-0 items-center justify-center rounded-xl border transition-colors'>
                     <GitFork className='size-4' />
                   </div>
-                  <span className='max-w-[200px] truncate sm:max-w-[320px]'>
+                  <span className='max-w-50 truncate sm:max-w-[320px]'>
                     {workflow.name}
                   </span>
                 </div>
